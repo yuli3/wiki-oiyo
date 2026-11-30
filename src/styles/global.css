@@ -281,3 +281,7 @@
 /* Mobile overflow containment (FAANG audit 2026-07-05) — drawer-safe: no body overflow clipping */
 img, svg, video, canvas, iframe { max-width: 100%; }
 pre { max-width: 100%; overflow-x: auto; }
+
+/* 2026-11-30 모바일 스마트 헤더: 아래로 스크롤하면 숨고, 위로 올리면 다시 보인다 (스크립트는 헤더 옆 inline). */
+@media (max-width: 767px){[data-site-header]{transition:transform .22s ease-out}html[data-hdr-hidden] [data-site-header]{transform:translateY(-100%)}}
+@media (prefers-reduced-motion: reduce){[data-site-header]{transition:none}}

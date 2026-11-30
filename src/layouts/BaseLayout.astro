@@ -267,10 +267,6 @@ const knowledgeMission = ({
       ></div>
     </header>
 <!-- 2026-11-30 모바일 스마트 헤더: 아래로 스크롤하면 숨고, 위로 올리면 다시 보인다. 375px 화면에서 65px(8%)를 돌려준다. -->
-<style is:inline>
-@media (max-width: 767px){[data-site-header]{transition:transform .22s ease-out}html[data-hdr-hidden] [data-site-header]{transform:translateY(-100%)}}
-@media (prefers-reduced-motion: reduce){[data-site-header]{transition:none}}
-</style>
 <script is:inline>
 (function(){var H=document.documentElement,mq=matchMedia('(max-width: 767px)'),y=scrollY,raf=0;function show(){H.removeAttribute('data-hdr-hidden')}
 function locked(){var b=document.body;return getComputedStyle(b).overflow==='hidden'||H.style.overflow==='hidden'}
