@@ -5,6 +5,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "verify:current-routes": "node scripts/verify-current-routes.mjs",
     "verify:current-routes:live": "node scripts/verify-current-routes.mjs --live",
     "test:current-routes": "node --test scripts/verify-current-routes.test.mjs",
@@ -22,6 +23,7 @@
     "validate:i18n": "node scripts/audit-i18n.mjs",
     "audit:page-structure": "node scripts/audit-page-structure.mjs",
     "audit:content-quality": "node scripts/audit-content-quality.mjs",
+    "test:unit": "node --experimental-strip-types --test 'src/**/*.test.ts' scripts/editorial-quality.test.mjs",
     "test:editorial-quality": "node --test scripts/editorial-quality.test.mjs",
     "audit:localization": "node scripts/audit-localization.mjs",
     "verify:harness": "node scripts/verify-harness.mjs",

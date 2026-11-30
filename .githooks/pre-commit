@@ -1,0 +1,42 @@
+#!/bin/sh
+# OIYO 공통 pre-commit: CI가 막을 실수를 커밋 전에 막는다. 에이전트·사람 모두 같다.
+#
+# 켜지는 방법: npm ci / npm install 때 package.json "prepare"가
+#   git config core.hooksPath .githooks
+# 를 실행한다. 따로 설치할 것 없음.
+#
+# 하는 일 (모두 CI와 같은 규칙, 몇 초 안에 끝남)
+#   1. 이번 커밋에 들어가는 src 파일만 shadcn lint (CI의 npm run lint:shadcn)
+#   2. scripts/check-test-wiring.mjs 가 있으면 테스트 파일이 모두 CI에서 도는지 확인
+#
+# 급할 때만 건너뛰기: OIYO_SKIP_HOOKS=1 git commit …  (CI는 그대로 검사한다)
+[ "${OIYO_SKIP_HOOKS:-0}" = 1 ] && exit 0
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$root" || exit 0
+fail=0
+
+if [ -f scripts/check-test-wiring.mjs ]; then
+  node scripts/check-test-wiring.mjs >/dev/null || fail=1
+fi
+
+if [ -x node_modules/.bin/eslint ] && [ -f eslint.config.mjs ]; then
+  list=$(mktemp "${TMPDIR:-/tmp}/oiyo-precommit.XXXXXX") || exit 1
+  git diff --cached --name-only --diff-filter=ACMR -z -- \
+    'src/*.astro' 'src/*.ts' 'src/*.tsx' 'src/*.js' 'src/*.jsx' 'src/*.mjs' >"$list"
+  if [ -s "$list" ]; then
+    if ! xargs -0 node_modules/.bin/eslint --pass-on-unpruned-suppressions --no-warn-ignored <"$list"; then
+      echo ""
+      echo "pre-commit: shadcn lint 위반 (CI의 lint:shadcn과 같은 규칙)."
+      echo "  raw 색(#hex, text-amber-700) -> 테마 토큰(text-warning, text-destructive, text-success)"
+      echo "  임의값(grid-cols-[14rem_1fr]) -> 표준 class 또는 class 조회표"
+      echo "  <style> 블록·style 속성 -> 그 저장소의 테마 CSS(전역 CSS)"
+      fail=1
+    fi
+  fi
+  rm -f "$list"
+else
+  echo "pre-commit: node_modules가 없어 shadcn lint를 건너뜁니다. npm ci 뒤부터 검사합니다."
+fi
+
+exit $fail

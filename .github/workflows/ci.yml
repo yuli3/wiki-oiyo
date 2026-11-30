@@ -45,6 +45,13 @@ jobs:
       - name: shadcn lint (blocking on new violations)
         run: npm run lint:shadcn
 
+      # 2026-11-30: CI에 연결 안 된 테스트 파일을 막는다(그때 2개가 한 번도 돌지 않았다).
+      - name: Test wiring (every test file runs in CI)
+        run: node scripts/check-test-wiring.mjs
+
+      - name: Unit tests (all src tests + editorial quality)
+        run: npm run test:unit
+
       - name: Verify generated category registry
         run: npm run check:category-registry
 
