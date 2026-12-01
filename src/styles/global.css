@@ -292,3 +292,14 @@ pre { max-width: 100%; overflow-x: auto; }
 /* 2026-11-30 모바일 스마트 헤더: 아래로 스크롤하면 숨고, 위로 올리면 다시 보인다 (스크립트는 헤더 옆 inline). */
 @media (max-width: 767px){[data-site-header]{transition:transform .22s ease-out}html[data-hdr-hidden] [data-site-header]{transform:translateY(-100%)}}
 @media (prefers-reduced-motion: reduce){[data-site-header]{transition:none}}
+
+/* 2026-12-01 세운: 배경도 사이트마다. 공통 녹색 지면 대신 사이트 색(한지, 88°) 쪽으로 아주 옅게 물들인 지면. 밝기는 그대로라 글자 대비(15:1)는 같다. 색 감사는 첫 :root만 원본과 비교한다. */
+:root {
+  --background: oklch(0.951 0.017 88);
+  --card: oklch(0.986 0.008 88);
+  --popover: oklch(0.986 0.008 88);
+  --muted: oklch(0.926 0.027 88);
+  --accent: oklch(0.915 0.051 88);
+  --border: oklch(0.857 0.037 88);
+  --input: oklch(0.857 0.037 88);
+}
