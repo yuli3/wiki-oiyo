@@ -44,6 +44,7 @@ import WasteSorter from "../components/mdx/WasteSorter.astro";
 import WindChillSlider from "../components/mdx/WindChillSlider.astro";
 import AcademicCalendarBar from "../components/mdx/AcademicCalendarBar.astro";
 import OfficialVideo from "../components/mdx/OfficialVideo.astro";
+import RomeTimelapse from "../components/mdx/RomeTimelapse.astro";
 
 import {
   LectureTable,
@@ -221,6 +222,7 @@ const diagramComponents = {
   WasteSorter,
   WindChillSlider,
   AcademicCalendarBar,
+  RomeTimelapse,
 };
 
 const chartsAndMathComponents = {
