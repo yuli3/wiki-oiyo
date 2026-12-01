@@ -4,17 +4,12 @@
  * Population before 1871 is a scholarly estimate with a wide range; from 1871
  * the figures are Italian census counts for the whole municipality.
  */
-import type { PopulationPoint } from "./logic";
+import type { PopulationPoint } from "../logic";
+import { circle as c } from "../types.ts";
+import type { CityData, Era, Extent, Landmark, TimelineEvent, Wall } from "../types";
+import { ROME_WATER as water } from "./rome-water.ts";
 
-export type LatLon = [number, number];
-
-export interface Era {
-  from: number;
-  name: string;
-  summary: string;
-}
-
-export const ERAS: Era[] = [
+const ERAS: Era[] = [
   { from: -753, name: "왕정", summary: "팔라티노 언덕의 오두막 마을이 일곱 언덕을 아우르는 도시로 묶입니다." },
   { from: -509, name: "공화정", summary: "성벽을 두르고 가도와 수도를 놓으며 지중해의 중심으로 커집니다." },
   { from: -27, name: "제정", summary: "인구 100만에 이른 고대 최대의 도시. 대리석 광장과 욕장이 들어섭니다." },
@@ -25,12 +20,7 @@ export const ERAS: Era[] = [
   { from: 1946, name: "이탈리아 공화국", summary: "전후 인구가 폭증해 지도 밖 순환도로까지 시가지가 이어집니다." },
 ];
 
-export interface TimelineEvent {
-  year: number;
-  text: string;
-}
-
-export const EVENTS: TimelineEvent[] = [
+const EVENTS: TimelineEvent[] = [
   { year: -753, text: "전승에 따르면 4월 21일 로물루스가 팔라티노 언덕에 로마를 세웁니다. 이 무렵의 오두막 터가 실제로 발굴됐습니다." },
   { year: -600, text: "언덕 사이 늪지의 물을 빼(클로아카 막시마) 포로 로마노 광장을 만들고, 키르쿠스 막시무스 자리에서 경주를 엽니다." },
   { year: -509, text: "왕을 몰아내고 공화정을 세웁니다. 카피톨리노 언덕에 유피테르 신전을 봉헌합니다." },
@@ -78,7 +68,7 @@ export const EVENTS: TimelineEvent[] = [
 ];
 
 /** Estimates before 1871 (rounded, wide uncertainty); census counts after. */
-export const POPULATION: PopulationPoint[] = [
+const POPULATION: PopulationPoint[] = [
   { year: -753, people: 3000 },
   { year: -600, people: 20000 },
   { year: -500, people: 35000 },
@@ -117,20 +107,7 @@ export const POPULATION: PopulationPoint[] = [
   { year: 2026, people: 2750000 },
 ];
 
-export interface Wall {
-  id: string;
-  name: string;
-  /** Year building starts. */
-  from: number;
-  /** Years the line takes to draw in on screen (longer than the real works so it is visible). */
-  draw: number;
-  /** Year the wall stops defending the city and fades. */
-  fade?: number;
-  closed: boolean;
-  line: LatLon[];
-}
-
-export const WALLS: Wall[] = [
+const WALLS: Wall[] = [
   {
     id: "servian",
     name: "세르비우스 성벽",
@@ -185,21 +162,8 @@ export const WALLS: Wall[] = [
   },
 ];
 
-export interface Circle {
-  at: LatLon;
-  /** Radius in metres. */
-  r: number;
-}
-
-export interface Extent {
-  year: number;
-  circles: Circle[];
-}
-
-const c = (lat: number, lon: number, r: number): Circle => ({ at: [lat, lon], r });
-
 /** Built-up area keyframes; the map cross-fades between neighbours. */
-export const EXTENTS: Extent[] = [
+const EXTENTS: Extent[] = [
   { year: -753, circles: [c(41.8892, 12.4875, 170)] },
   {
     year: -600,
@@ -282,19 +246,7 @@ export const EXTENTS: Extent[] = [
   { year: 2026, circles: [c(41.895, 12.484, 6500)] },
 ];
 
-export interface Landmark {
-  id: string;
-  name: string;
-  at: LatLon;
-  from: number;
-  /** Year it falls out of use and survives as a ruin. */
-  ruin?: number;
-  /** Year it disappears from the map. */
-  gone?: number;
-  note: string;
-}
-
-export const LANDMARKS: Landmark[] = [
+const LANDMARKS: Landmark[] = [
   { id: "palatine", name: "팔라티노 언덕", at: [41.8892, 12.4875], from: -753, ruin: 600, note: "건국 전승의 무대. 제정기에는 황궁이 들어섰고 지금은 유적 공원입니다." },
   { id: "forum", name: "포로 로마노", at: [41.8925, 12.4853], from: -600, ruin: 608, note: "늪을 메워 만든 공화정의 중심 광장. 중세에는 소 떼를 풀어 두는 들판이 됩니다." },
   { id: "circus", name: "키르쿠스 막시무스", at: [41.8861, 12.4853], from: -600, ruin: 549, note: "전차 경주장. 549년 마지막 경주 뒤 빈터로 남습니다." },
@@ -324,3 +276,32 @@ export const LANDMARKS: Landmark[] = [
   { id: "termini", name: "테르미니 역", at: [41.901, 12.5018], from: 1863, note: "디오클레티아누스 욕장 옆에 들어선 중앙역. 지금 역사는 1950년에 완공됐습니다." },
   { id: "vittoriano", name: "비토리아노", at: [41.8946, 12.4831], from: 1911, note: "통일 이탈리아의 첫 국왕을 기리는 흰 대리석 기념관입니다." },
 ];
+
+export const ROME: CityData = {
+  id: "rome",
+  name: "로마",
+  map: { south: 41.862, north: 41.928, west: 12.432, east: 12.536 },
+  aspect: water.aspect,
+  reliefAlt: "로마 도심의 지형 음영도. 가운데로 티베르 강이 굽이쳐 흐르고 동쪽에 일곱 언덕이 있습니다.",
+  scaleKm: 1,
+  eras: ERAS,
+  events: EVENTS,
+  population: POPULATION,
+  populationLabel: "인구(추정)",
+  walls: WALLS,
+  extents: EXTENTS,
+  landmarks: LANDMARKS,
+  places: [
+    { name: "티베르 강", at: [41.9165, 12.4655] },
+    { name: "바티칸", at: [41.9068, 12.4525] },
+    { name: "캄푸스 마르티우스", at: [41.9028, 12.4775] },
+    { name: "퀴리날레", at: [41.9022, 12.4905] },
+    { name: "에스퀼리노", at: [41.8935, 12.5015] },
+    { name: "첼리오", at: [41.8848, 12.4965] },
+    { name: "아벤티노", at: [41.8822, 12.4805] },
+    { name: "트라스테베레", at: [41.8858, 12.4655] },
+  ],
+  rivers: [water.tiber as [number, number][]],
+  credit:
+    "지형: Mapzen Terrain Tiles(AWS 공개 데이터, 유럽 구간은 EU-DEM 등)로 만든 음영도와 강줄기. 성벽과 시가지는 주요 성문·유적 위치를 이어 그린 약도이며 측량도가 아닙니다. 1871년 이전 인구는 학계 추정치입니다.",
+};
