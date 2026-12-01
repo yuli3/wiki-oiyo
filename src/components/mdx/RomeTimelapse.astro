@@ -1,0 +1,467 @@
+---
+/**
+ * RomeTimelapse — 로마 건국(기원전 753년)부터 지금까지를 한 장의 지도에서 넘겨 보는 타임랩스.
+ *
+ * 바탕 지형은 실제 표고 자료로 구운 음영기복도(scripts/rome-timelapse/bake.py)이고,
+ * 성벽·시가지·건물은 src/lib/rome-timelapse/data.ts 의 약도 자료다.
+ * 연도 계산은 src/lib/rome-timelapse/logic.ts (단위 테스트 있음).
+ */
+import river from "@/lib/rome-timelapse/river.json";
+import { ERAS, EVENTS, EXTENTS, LANDMARKS, POPULATION, WALLS } from "@/lib/rome-timelapse/data";
+import type { LatLon } from "@/lib/rome-timelapse/data";
+import { FIRST_YEAR, MAP_WIDTH_M, formatYear, project, yearToStep } from "@/lib/rome-timelapse/logic";
+
+const LAST_YEAR = POPULATION[POPULATION.length - 1].year;
+const W = 1000;
+const H = Math.round(W / river.aspect);
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const at = ([lat, lon]: LatLon): [number, number] => {
+  const [x, y] = project(lat, lon);
+  return [r1(x * W), r1(y * H)];
+};
+const pathOf = (points: [number, number][], closed: boolean) =>
+  points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join(" ") + (closed ? " Z" : "");
+
+const riverPath = pathOf(river.tiber.map(([x, y]) => [r1(x * W), r1(y * H)] as [number, number]), false);
+const walls = WALLS.map((wall) => ({ ...wall, d: pathOf(wall.line.map(at), wall.closed) }));
+const extents = EXTENTS.map((extent) => ({
+  year: extent.year,
+  circles: extent.circles.map((circle) => {
+    const [cx, cy] = at(circle.at);
+    return { cx, cy, r: r1((circle.r / MAP_WIDTH_M) * W) };
+  }),
+}));
+const pins = LANDMARKS.map((mark) => {
+  const [x, y] = project(mark.at[0], mark.at[1]);
+  return { ...mark, x: Math.round(x * 1000) / 10, y: Math.round(y * 1000) / 10 };
+});
+
+// Population chart: x = slider step, y = log scale 1천..400만.
+const CH = 150;
+const firstStep = yearToStep(FIRST_YEAR);
+const lastStep = yearToStep(LAST_YEAR);
+const cx = (year: number) => r1(((yearToStep(year) - firstStep) / (lastStep - firstStep)) * W);
+const LOG_MIN = Math.log10(1000);
+const LOG_MAX = Math.log10(4000000);
+const cy = (people: number) => r1(CH - ((Math.log10(people) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * (CH - 8) - 2);
+const popLine = pathOf(POPULATION.map((p) => [cx(p.year), cy(p.people)] as [number, number]), false);
+const popArea = `${popLine} L${W} ${CH} L0 ${CH} Z`;
+const gridLines = [10000, 100000, 1000000].map((n) => cy(n));
+const eraLines = ERAS.slice(1).map((era) => cx(era.from));
+
+const places = (
+  [
+    ["티베르 강", 41.9165, 12.4655],
+    ["바티칸", 41.9068, 12.4525],
+    ["캄푸스 마르티우스", 41.9028, 12.4775],
+    ["퀴리날레", 41.9022, 12.4905],
+    ["에스퀼리노", 41.8935, 12.5015],
+    ["첼리오", 41.8848, 12.4965],
+    ["아벤티노", 41.8822, 12.4805],
+    ["트라스테베레", 41.8858, 12.4655],
+  ] as [string, number, number][]
+).map(([name, lat, lon]) => {
+  const [x, y] = project(lat, lon);
+  return { name, x: Math.round(x * 1000) / 10, y: Math.round(y * 1000) / 10 };
+});
+
+const payload = JSON.stringify({
+  firstStep,
+  lastStep,
+  eras: ERAS,
+  events: EVENTS,
+  population: POPULATION,
+  walls: WALLS.map(({ id, name, from, draw, fade }) => ({ id, name, from, draw, fade })),
+  extentYears: EXTENTS.map((extent) => extent.year),
+  landmarks: LANDMARKS.map(({ id, name, from, ruin, gone, note }) => ({ id, name, from, ruin, gone, note })),
+});
+---
+
+<section class="not-prose my-8 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6" data-rome-timelapse>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div>
+      <div class="text-xs font-semibold text-muted-foreground">로마 2,779년 타임랩스</div>
+      <div class="rome-tl-year text-foreground" data-year aria-live="polite">{formatYear(FIRST_YEAR)}</div>
+    </div>
+    <dl class="flex gap-6 text-right">
+      <div>
+        <dt class="text-xs text-muted-foreground">시대</dt>
+        <dd class="text-sm font-bold text-foreground sm:text-base" data-era>{ERAS[0].name}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-muted-foreground">인구(추정)</dt>
+        <dd class="text-sm font-bold text-foreground tabular-nums sm:text-base" data-people>약 3천 명</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="rome-tl-map mt-4" data-map>
+    <img
+      src="/images/rome-timelapse/relief-light.webp"
+      width="1200"
+      height="1024"
+      alt="로마 도심의 지형 음영도. 가운데로 티베르 강이 굽이쳐 흐르고 동쪽에 일곱 언덕이 있습니다."
+      loading="lazy"
+      decoding="async"
+      class="rome-tl-relief"
+    />
+    <svg class="rome-tl-overlay" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="연도에 따라 달라지는 로마의 시가지와 성벽">
+      <defs>
+        <filter id="rome-tl-goo" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="12" result="soft"></feGaussianBlur>
+          <feColorMatrix in="soft" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7.5" result="blob"></feColorMatrix>
+          <feTurbulence type="fractalNoise" baseFrequency="0.021" numOctaves="3" seed="11" result="noise"></feTurbulence>
+          <feDisplacementMap in="blob" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+      </defs>
+      <g class="rome-tl-built" filter="url(#rome-tl-goo)">
+        {
+          extents.map((extent, index) => (
+            <g data-extent opacity={index === 0 ? 1 : 0}>
+              {extent.circles.map((circle) => (
+                <circle cx={circle.cx} cy={circle.cy} r={circle.r} />
+              ))}
+            </g>
+          ))
+        }
+      </g>
+      <path class="rome-tl-river-edge" d={riverPath}></path>
+      <path class="rome-tl-river" d={riverPath}></path>
+      {
+        walls.map((wall) => (
+          <path class="rome-tl-wall" data-wall={wall.id} d={wall.d} pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        ))
+      }
+    </svg>
+    <div class="rome-tl-pins" data-pins>
+      {places.map((place) => <span class="rome-tl-place" data-place data-x={place.x} data-y={place.y} aria-hidden="true">{place.name}</span>)}
+      {
+        pins.map((pin) => (
+          <button
+            type="button"
+            class="rome-tl-pin"
+            data-pin={pin.id}
+            data-x={pin.x}
+            data-y={pin.y}
+            data-side={pin.x > 62 ? "left" : "right"}
+            aria-label={`${pin.name} — ${pin.note}`}
+            hidden
+          >
+            <span class="rome-tl-dot" aria-hidden="true" />
+            <span class="rome-tl-label" aria-hidden="true">{pin.name}</span>
+          </button>
+        ))
+      }
+    </div>
+    <div class="rome-tl-compass" aria-hidden="true">북 ↑ · 1km<span class="rome-tl-scale"></span></div>
+  </div>
+
+  <div class="mt-4 flex items-center gap-3">
+    <button
+      type="button"
+      class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground shadow-xs transition hover:bg-primary/90"
+      data-play
+      aria-pressed="false"
+    >
+      <span data-play-icon aria-hidden="true">▶</span>
+      <span data-play-text>재생</span>
+    </button>
+    <div class="min-w-0 flex-1">
+      <svg class="rome-tl-chart" viewBox={`0 0 ${W} ${CH}`} preserveAspectRatio="none" aria-hidden="true">
+        {gridLines.map((y) => <line class="rome-tl-grid" x1="0" x2={W} y1={y} y2={y} />)}
+        {eraLines.map((x) => <line class="rome-tl-eraline" x1={x} x2={x} y1="0" y2={CH} />)}
+        <path class="rome-tl-poparea" d={popArea}></path>
+        <path class="rome-tl-popline" d={popLine}></path>
+        <line class="rome-tl-cursor" data-cursor x1="0" x2="0" y1="0" y2={CH}></line>
+      </svg>
+      <label class="sr-only" for="rome-tl-range">연도 고르기</label>
+      <input
+        id="rome-tl-range"
+        type="range"
+        class="rome-tl-range w-full accent-primary"
+        min={firstStep}
+        max={lastStep}
+        step="1"
+        value={firstStep}
+        data-range
+      />
+    </div>
+  </div>
+  <div class="mt-1 text-xs text-muted-foreground">
+    위 곡선은 인구(로그 눈금)입니다. 가로 점선은 아래부터 1만·10만·100만 명, 세로선은 시대가 바뀌는 해입니다.
+  </div>
+
+  <div class="mt-3 flex flex-wrap gap-2" data-eras>
+    {
+      ERAS.map((era) => (
+        <button
+          type="button"
+          class="rome-tl-chip inline-flex min-h-11 items-center rounded-md border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:bg-muted sm:text-sm"
+          data-jump={yearToStep(era.from)}
+          aria-pressed="false"
+        >
+          {era.name}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="mt-4 grid gap-3 md:grid-cols-2">
+    <div class="rounded-lg border border-border bg-background p-4">
+      <div class="text-xs font-semibold text-muted-foreground" data-event-year>{formatYear(EVENTS[0].year)}</div>
+      <div class="mt-1 text-sm leading-relaxed text-foreground" data-event-text>{EVENTS[0].text}</div>
+      <div class="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground" data-era-summary>{ERAS[0].summary}</div>
+    </div>
+    <div class="rounded-lg border border-border bg-background p-4">
+      <div class="text-xs font-semibold text-muted-foreground">지도 위의 점</div>
+      <div class="mt-1 text-sm font-bold text-foreground" data-pin-name>점을 누르면 설명이 나옵니다</div>
+      <div class="mt-1 text-sm leading-relaxed text-foreground" data-pin-note>
+        꽉 찬 점은 쓰이고 있는 건물, 빈 점은 폐허로 남은 곳입니다. 붉게 번지는 면은 사람이 모여 살던 시가지, 굵은 선은 성벽입니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3 text-xs leading-relaxed text-muted-foreground">
+    지형: Mapzen Terrain Tiles(AWS 공개 데이터, 유럽 구간은 EU-DEM 등)로 만든 음영도와 강줄기. 성벽과 시가지는 주요 성문·유적 위치를 이어 그린 약도이며 측량도가 아닙니다. 1871년 이전 인구는 학계 추정치입니다.
+  </div>
+
+  <script type="application/json" data-rome-data set:html={payload} />
+</section>
+
+<script>
+  import {
+    formatPeople,
+    formatYear,
+    keyframeBlend,
+    landmarkState,
+    latestAt,
+    populationAt,
+    stepToYear,
+    yearToStep,
+  } from "@/lib/rome-timelapse/logic";
+
+  interface Payload {
+    firstStep: number;
+    lastStep: number;
+    eras: { from: number; name: string; summary: string }[];
+    events: { year: number; text: string }[];
+    population: { year: number; people: number }[];
+    walls: { id: string; name: string; from: number; draw: number; fade?: number }[];
+    extentYears: number[];
+    landmarks: { id: string; name: string; from: number; ruin?: number; gone?: number; note: string }[];
+  }
+
+  const YEARS_PER_SECOND = 62;
+  const FRESH_YEARS = 160;
+  const FRESH_LABELS = 3;
+
+  function setup(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const dataEl = root.querySelector<HTMLScriptElement>("[data-rome-data]");
+    if (!dataEl?.textContent) return;
+    const data = JSON.parse(dataEl.textContent) as Payload;
+    const q = <T extends Element>(selector: string) => root.querySelector<T>(selector);
+    const range = q<HTMLInputElement>("[data-range]");
+    const play = q<HTMLButtonElement>("[data-play]");
+    const map = q<HTMLElement>("[data-map]");
+    if (!range || !play || !map) return;
+
+    const yearEl = q<HTMLElement>("[data-year]");
+    const eraEl = q<HTMLElement>("[data-era]");
+    const peopleEl = q<HTMLElement>("[data-people]");
+    const eventYearEl = q<HTMLElement>("[data-event-year]");
+    const eventTextEl = q<HTMLElement>("[data-event-text]");
+    const eraSummaryEl = q<HTMLElement>("[data-era-summary]");
+    const pinNameEl = q<HTMLElement>("[data-pin-name]");
+    const pinNoteEl = q<HTMLElement>("[data-pin-note]");
+    const cursor = q<SVGLineElement>("[data-cursor]");
+    const playIcon = q<HTMLElement>("[data-play-icon]");
+    const playText = q<HTMLElement>("[data-play-text]");
+    const extentEls = Array.from(root.querySelectorAll<SVGGElement>("[data-extent]"));
+    const wallEls = new Map(
+      Array.from(root.querySelectorAll<SVGPathElement>("[data-wall]")).map((el) => [el.dataset.wall ?? "", el]),
+    );
+    const pinEls = new Map(
+      Array.from(root.querySelectorAll<HTMLButtonElement>("[data-pin]")).map((el) => [el.dataset.pin ?? "", el]),
+    );
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-jump]"));
+
+    for (const el of root.querySelectorAll<HTMLElement>("[data-place]")) {
+      el.style.left = `${el.dataset.x}%`;
+      el.style.top = `${el.dataset.y}%`;
+    }
+    for (const el of pinEls.values()) {
+      el.style.left = `${el.dataset.x}%`;
+      el.style.top = `${el.dataset.y}%`;
+    }
+
+    let step = data.firstStep;
+    let playing = false;
+    let selected: string | null = null;
+    let last = 0;
+    let carry = 0;
+
+    function render() {
+      const year = stepToYear(step);
+      range!.value = String(step);
+      range!.setAttribute("aria-valuetext", formatYear(year));
+      if (yearEl) yearEl.textContent = formatYear(year);
+
+      const era = latestAt(data.eras.map((e) => ({ ...e, year: e.from })), year) ?? { ...data.eras[0], year: data.eras[0].from };
+      if (eraEl) eraEl.textContent = era.name;
+      if (eraSummaryEl) eraSummaryEl.textContent = era.summary;
+      if (peopleEl) peopleEl.textContent = formatPeople(populationAt(data.population, year));
+      for (const chip of chips) chip.setAttribute("aria-pressed", String(Number(chip.dataset.jump) === yearToStep(era.from)));
+
+      const event = latestAt(data.events, year);
+      if (event && eventYearEl && eventTextEl) {
+        eventYearEl.textContent = formatYear(event.year);
+        eventTextEl.textContent = event.text;
+      }
+
+      const blend = keyframeBlend(data.extentYears, year);
+      extentEls.forEach((el, index) => {
+        const weight = index === blend.index ? 1 - blend.t : index === blend.index + 1 ? blend.t : 0;
+        el.setAttribute("opacity", weight.toFixed(3));
+      });
+
+      for (const wall of data.walls) {
+        const el = wallEls.get(wall.id);
+        if (!el) continue;
+        const progress = Math.min(1, Math.max(0, (step - yearToStep(wall.from)) / wall.draw));
+        el.setAttribute("stroke-dashoffset", (1 - progress).toFixed(3));
+        el.classList.toggle("rome-tl-wall-old", wall.fade !== undefined && step >= yearToStep(wall.fade));
+      }
+
+      const fresh = data.landmarks
+        .filter((mark) => landmarkState(mark, year) !== "hidden" && step - yearToStep(mark.from) <= FRESH_YEARS)
+        .sort((a, b) => b.from - a.from)
+        .slice(0, FRESH_LABELS)
+        .map((mark) => mark.id);
+      for (const mark of data.landmarks) {
+        const el = pinEls.get(mark.id);
+        if (!el) continue;
+        const state = landmarkState(mark, year);
+        el.hidden = state === "hidden";
+        el.dataset.state = state;
+        el.dataset.label = mark.id === selected || (selected === null && fresh.includes(mark.id)) ? "on" : "off";
+        el.setAttribute("aria-pressed", String(mark.id === selected));
+        if (state === "hidden" && mark.id === selected) selected = null;
+      }
+
+      // Nudge labels of neighbouring pins apart so they never sit on top of each other.
+      const placed: { left: number; right: number; top: number; bottom: number }[] = [];
+      const labelled = Array.from(pinEls.values())
+        .filter((el) => !el.hidden && el.dataset.label === "on")
+        .map((el) => el.querySelector<HTMLElement>(".rome-tl-label"))
+        .filter((el): el is HTMLElement => el !== null);
+      for (const label of labelled) label.style.transform = "";
+      const boxes = labelled.map((label) => ({ label, box: label.getBoundingClientRect() })).sort((a, b) => a.box.top - b.box.top);
+      for (const { label, box } of boxes) {
+        let shift = 0;
+        for (const other of placed) {
+          const overlapsX = box.left < other.right + 4 && box.right > other.left - 4;
+          if (overlapsX && box.top + shift < other.bottom + 2 && box.bottom + shift > other.top - 2) shift = other.bottom + 2 - box.top;
+        }
+        if (shift) label.style.transform = `translateY(${shift.toFixed(1)}px)`;
+        placed.push({ left: box.left, right: box.right, top: box.top + shift, bottom: box.bottom + shift });
+      }
+
+      if (cursor) {
+        const x = ((step - data.firstStep) / (data.lastStep - data.firstStep)) * 1000;
+        cursor.setAttribute("x1", x.toFixed(1));
+        cursor.setAttribute("x2", x.toFixed(1));
+      }
+    }
+
+    function setPlaying(next: boolean) {
+      playing = next;
+      play!.setAttribute("aria-pressed", String(next));
+      if (playIcon) playIcon.textContent = next ? "❚❚" : "▶";
+      if (playText) playText.textContent = next ? "멈춤" : step >= data.lastStep ? "처음부터" : "재생";
+      if (next) {
+        last = 0;
+        carry = 0;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(now: number) {
+      if (!playing) return;
+      if (last) carry += ((now - last) / 1000) * YEARS_PER_SECOND;
+      last = now;
+      const whole = Math.floor(carry);
+      if (whole > 0) {
+        carry -= whole;
+        step = Math.min(data.lastStep, step + whole);
+        render();
+        if (step >= data.lastStep) {
+          setPlaying(false);
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    play.addEventListener("click", () => {
+      if (!playing && step >= data.lastStep) step = data.firstStep;
+      selected = null;
+      setPlaying(!playing);
+      render();
+    });
+    range.addEventListener("input", () => {
+      if (playing) setPlaying(false);
+      step = Number(range.value);
+      setPlaying(false);
+      render();
+    });
+    for (const chip of chips) {
+      chip.addEventListener("click", () => {
+        step = Number(chip.dataset.jump);
+        selected = null;
+        setPlaying(false);
+        render();
+      });
+    }
+    for (const [id, el] of pinEls) {
+      el.addEventListener("click", () => {
+        const mark = data.landmarks.find((item) => item.id === id);
+        if (!mark) return;
+        selected = selected === id ? null : id;
+        if (playing) setPlaying(false);
+        if (pinNameEl && pinNoteEl) {
+          const state = landmarkState(mark, stepToYear(step));
+          pinNameEl.textContent = `${mark.name} · ${formatYear(mark.from)}${state === "ruin" ? " · 이 무렵은 폐허" : ""}`;
+          pinNoteEl.textContent = mark.note;
+        }
+        render();
+      });
+    }
+
+    render();
+
+    // Play once when the map first comes into view, unless the reader prefers reduced motion.
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calm && "IntersectionObserver" in window) {
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            seen.disconnect();
+            if (!playing && step === data.firstStep) setPlaying(true);
+          }
+        },
+        { threshold: 0.6 },
+      );
+      seen.observe(map);
+    }
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>("[data-rome-timelapse]").forEach(setup);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  document.addEventListener("astro:page-load", init);
+</script>

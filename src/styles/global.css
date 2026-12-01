@@ -303,3 +303,39 @@ pre { max-width: 100%; overflow-x: auto; }
   --border: oklch(0.857 0.037 88);
   --input: oklch(0.857 0.037 88);
 }
+
+/* 로마 타임랩스 (src/components/mdx/RomeTimelapse.astro). 지도 위 요소는 지도 크기와 무관하게
+   화면 픽셀로 읽혀야 해서(좁은 화면에서도 12px 글자) SVG가 아닌 HTML 핀으로 얹는다. */
+.rome-tl-year { font-family: var(--font-heading, 'Gowun Batang', serif); font-size: clamp(1.75rem, 6vw, 2.75rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rome-tl-map { position: relative; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--muted); aspect-ratio: 1200 / 1024; }
+.rome-tl-relief { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rome-tl-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rome-tl-built { fill: oklch(0.58 0.17 35); opacity: 0.5; mix-blend-mode: multiply; }
+.rome-tl-river-edge { fill: none; stroke: oklch(0.42 0.07 235); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+.rome-tl-river { fill: none; stroke: oklch(0.8 0.07 225); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.rome-tl-wall { fill: none; stroke: oklch(0.3 0.05 40); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; transition: opacity 0.4s ease; }
+.rome-tl-wall-old { opacity: 0.3; stroke-width: 3; }
+.rome-tl-pins { position: absolute; inset: 0; }
+.rome-tl-pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: none; cursor: pointer; }
+.rome-tl-dot { position: absolute; left: 11px; top: 11px; width: 10px; height: 10px; border-radius: 9999px; background: var(--foreground); border: 2px solid var(--card); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 35%, transparent); transition: transform 0.2s ease; }
+.rome-tl-pin[data-state="ruin"] .rome-tl-dot { background: var(--card); border-color: color-mix(in oklch, var(--foreground) 60%, transparent); box-shadow: none; }
+.rome-tl-pin[aria-pressed="true"] .rome-tl-dot, .rome-tl-pin:hover .rome-tl-dot { transform: scale(1.5); background: var(--primary); }
+.rome-tl-pin:focus-visible { outline: none; }
+.rome-tl-pin:focus-visible .rome-tl-dot { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rome-tl-label { position: absolute; top: 5px; left: 26px; white-space: nowrap; border-radius: 0.375rem; background: color-mix(in oklch, var(--card) 92%, transparent); padding: 2px 6px; font-size: 12px; font-weight: 700; line-height: 18px; color: var(--foreground); box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 22%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.rome-tl-pin[data-side="left"] .rome-tl-label { left: auto; right: 26px; }
+.rome-tl-pin[data-label="on"] { z-index: 2; }
+.rome-tl-pin[data-label="on"] .rome-tl-label, .rome-tl-pin:hover .rome-tl-label, .rome-tl-pin:focus-visible .rome-tl-label { opacity: 1; }
+.rome-tl-compass { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; border-radius: 0.375rem; background: color-mix(in oklch, var(--card) 85%, transparent); padding: 2px 6px; font-size: 11px; color: var(--muted-foreground); }
+.rome-tl-scale { display: inline-block; width: 11.6cqw; height: 4px; border: 1px solid var(--muted-foreground); border-top: 0; }
+.rome-tl-map { container-type: inline-size; }
+.rome-tl-chart { display: block; width: 100%; height: 56px; }
+.rome-tl-poparea { fill: color-mix(in oklch, var(--primary) 16%, transparent); }
+.rome-tl-popline { fill: none; stroke: var(--primary); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rome-tl-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.rome-tl-eraline { stroke: color-mix(in oklch, var(--foreground) 16%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rome-tl-cursor { stroke: var(--foreground); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rome-tl-range { display: block; margin-top: 2px; min-height: 28px; }
+.rome-tl-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.rome-tl-place { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--font-heading, serif); font-size: 11px; font-style: italic; letter-spacing: 0.04em; color: color-mix(in oklch, var(--foreground) 50%, transparent); pointer-events: none; text-shadow: 0 0 3px var(--card); }
+@container (max-width: 479px) { .rome-tl-place { display: none; } }
