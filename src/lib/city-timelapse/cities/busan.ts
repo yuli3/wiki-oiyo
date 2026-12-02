@@ -214,6 +214,7 @@ export const BUSAN: CityData = {
   id: "busan",
   terrainMaxM: 660,
   buildingGrid: true,
+  buildingYears: true,
   name: "부산",
   map: { south: 35.035, north: 35.235, west: 128.94, east: 129.2 },
   aspect: 1.0632,

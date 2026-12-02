@@ -121,6 +121,7 @@ for (const city of Object.values(CITIES)) {
     assert.ok(city.terrainMaxM && city.terrainMaxM > 0, 'terrainMaxM');
     assert.ok(existsSync(file('-height.png')), 'height map');
     if (city.buildingGrid) assert.ok(existsSync(file('-buildings.png')), 'building grid');
+    if (city.buildingYears) assert.ok(city.buildingGrid && existsSync(file('-years.png')), 'building years');
     if (city.waterOverlay) assert.ok(existsSync(file('-water.webp')), 'water overlay');
     for (const mark of city.landmarks) assert.ok(mark.model, `${mark.id} has no model`);
   });
