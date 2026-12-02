@@ -55,6 +55,8 @@ export interface SceneData {
   water?: boolean;
   /** True when `<id>-buildings.png` (today's real building grid) is published. */
   buildings?: boolean;
+  /** True when `<id>-years.png` (when today's buildings went up, per neighbourhood) is published. */
+  buildingYears?: boolean;
 }
 
 export interface SceneFrame {
@@ -279,11 +281,12 @@ function buildModel(kind: ModelKind): THREE.Group {
 export async function createCityScene(host: HTMLElement, data: SceneData): Promise<CityScene> {
   const D = W / data.aspect;
   const base = `/images/city-timelapse/${data.id}`;
-  const [relief, heightImg, water, buildingImg] = await Promise.all([
+  const [relief, heightImg, water, buildingImg, yearsImg] = await Promise.all([
     loadImage(`${base}.webp`),
     loadImage(`${base}-height.png`),
     data.water ? loadImage(`${base}-water.webp`).catch(() => null) : Promise.resolve(null),
     data.buildings ? loadImage(`${base}-buildings.png`).catch(() => null) : Promise.resolve(null),
+    data.buildings && data.buildingYears ? loadImage(`${base}-years.png`).catch(() => null) : Promise.resolve(null),
   ]);
   const waterways = data.waterways ?? [];
 
@@ -492,9 +495,36 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
   scene.add(slab);
 
   // --- city blocks ---------------------------------------------------------------------
+  // --- when today's buildings went up: years by which 10 / 50 / 90 % of the neighbourhood stood ---
+  let years: { w: number; h: number; px: Uint8ClampedArray } | null = null;
+  if (yearsImg && real) {
+    const yCanvas = canvasOf(yearsImg.naturalWidth, yearsImg.naturalHeight);
+    const yCtx = yCanvas.getContext("2d", { willReadFrequently: true });
+    if (yCtx) {
+      yCtx.drawImage(yearsImg, 0, 0);
+      years = { w: yCanvas.width, h: yCanvas.height, px: yCtx.getImageData(0, 0, yCanvas.width, yCanvas.height).data };
+    }
+  }
+  /** The year one block at this point went up, drawn from its neighbourhood's spread; 0 where unknown. */
+  const builtAt = (u: number, v: number): number => {
+    if (!years) return 0;
+    const x = Math.min(years.w - 1, Math.max(0, Math.floor(u * years.w)));
+    const y = Math.min(years.h - 1, Math.max(0, Math.floor(v * years.h)));
+    const i = (y * years.w + x) * 4;
+    if (!years.px[i + 1]) return 0;
+    const q10 = 1900 + years.px[i];
+    const q50 = 1900 + years.px[i + 1];
+    const q90 = 1900 + years.px[i + 2];
+    const noise = Math.sin(u * 127.1 + v * 311.7) * 43758.5453;
+    const p = noise - Math.floor(noise);
+    if (p < 0.1) return q10 - 12 * (1 - p / 0.1);
+    if (p < 0.5) return q10 + ((q50 - q10) * (p - 0.1)) / 0.4;
+    if (p < 0.9) return q50 + ((q90 - q50) * (p - 0.5)) / 0.4;
+    return Math.min(2026, q90 + (8 * (p - 0.9)) / 0.1);
+  };
   const random = seeded(data.id.length * 7919 + 17);
   const step = 1.12;
-  const spots: { u: number; v: number; y: number; w: number; d: number; low: number; tall: number; turn: number; when: number; cover: number; realH: number; present: Float32Array }[] = [];
+  const spots: { u: number; v: number; y: number; w: number; d: number; low: number; tall: number; turn: number; when: number; cover: number; realH: number; built: number; now: number; present: Float32Array }[] = [];
   for (let z = -D / 2 + step; z < D / 2 - step; z += step) {
     for (let x = -W / 2 + step; x < W / 2 - step; x += step) {
       const px = x + (random() - 0.5) * step * 0.6;
@@ -513,6 +543,8 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
         when: random() * 0.6,
         cover: 0,
         realH: 0,
+        built: 0,
+        now: 0,
         present: new Float32Array(masks.length),
       };
       if (isWater(u, v)) continue;
@@ -529,6 +561,7 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
         spot.cover = cover;
         // Symbolic scale: a 7 m house is still a visible block, a 300 m tower about ten times that.
         spot.realH = cover > 0.05 ? 0.1 + 0.045 * metres ** 0.75 : 0;
+        spot.built = builtAt(u, v);
         spot.w *= 0.72 + 0.5 * Math.min(1, cover / 0.35);
         spot.d *= 0.72 + 0.5 * Math.min(1, cover / 0.35);
       }
@@ -560,7 +593,7 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
       else dummy.scale.set(spot.w, h, spot.d);
       dummy.updateMatrix();
       blocks.setMatrixAt(i, dummy.matrix);
-      tint.copy(OLD_ROOF).lerp(NEW_ROOF, modern * (0.55 + spot.when * 0.6)).lerp(TALL_ROOF, (real ? (spot.realH > 0.95 ? today : 0) : 0) + (spot.tall > 0 ? modern * 0.85 * (1 - today) : 0));
+      tint.copy(OLD_ROOF).lerp(NEW_ROOF, modern * (0.55 + spot.when * 0.6)).lerp(TALL_ROOF, (real ? (spot.realH > 0.95 ? spot.now : 0) : 0) + (spot.tall > 0 && !spot.built ? modern * 0.85 * (1 - spot.now) : 0));
       blocks.setColorAt(i, tint);
     }
     blocks.instanceMatrix.needsUpdate = true;
@@ -688,8 +721,11 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
         const presence = spot.present[a] * (1 - frame.extentT) + spot.present[b] * frame.extentT;
         // Each block appears at its own moment of the blend, so a district fills in house by house.
         const on = smooth(spot.when, spot.when + 0.4, presence);
-        const drawn = spot.low * growth + modern * 0.12 + (spot.tall > 0 ? 0.5 + spot.tall * 1.9 : 0) * modern;
-        target[i] = on * (drawn * (1 - today) + spot.realH * today);
+        // A block with a known year stays a low house until then: no symbolic tower before the real one.
+        const drawn = spot.low * growth + modern * 0.12 + (spot.tall > 0 && !spot.built ? 0.5 + spot.tall * 1.9 : 0) * modern;
+        // Where the register says when a neighbourhood was built, each block turns real in its own year.
+        spot.now = spot.built ? smooth(spot.built - 2, spot.built + 3, frame.year) : today;
+        target[i] = on * (drawn * (1 - spot.now) + spot.realH * spot.now);
       }
       for (const m of marks) {
         const state = frame.landmarks[m.mark.id] ?? "hidden";

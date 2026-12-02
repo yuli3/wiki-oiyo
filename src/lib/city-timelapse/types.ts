@@ -100,6 +100,8 @@ export interface CityData {
   rivers?: [number, number][][];
   /** True when scripts/city-timelapse/buildings.py has baked `<id>-buildings.png` (today's real building grid). */
   buildingGrid?: boolean;
+  /** True when scripts/city-timelapse/building-years.py has baked `<id>-years.png` (when today's buildings went up). */
+  buildingYears?: boolean;
   /** Set when bake.py wrote `<id>-height.png`: the height in metres that its white stands for. Turns on the 3D view. */
   terrainMaxM?: number;
   /** True when bake.py wrote `<id>-water.webp`; it is drawn over the built-up area. */

@@ -248,6 +248,7 @@ export const SEOUL: CityData = {
   waterOverlay: true,
   terrainMaxM: 560,
   buildingGrid: true,
+  buildingYears: true,
   eras: ERAS,
   events: EVENTS,
   population: POPULATION,

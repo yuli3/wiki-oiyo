@@ -103,6 +103,7 @@ const scene = city.terrainMaxM
         ...(city.waterways ?? []).map((way) => ({ line: way.line.map(unit), width: way.thin ? 0.004 : 0.011 })),
       ],
       buildings: city.buildingGrid === true,
+      buildingYears: city.buildingYears === true,
       water: city.waterOverlay === true,
     }
   : null;
@@ -288,6 +289,8 @@ const payload = JSON.stringify({
     {scene && " 입체 화면의 산 높이와 건물 크기는 잘 보이도록 실제보다 키웠습니다."}
     {scene?.buildings &&
       " 1980년대까지의 집 모양은 시가지 범위를 채운 상징이고, 그 뒤로는 오늘날 실제 건물이 있는 자리와 높이로 바뀝니다. 건물 자료: Overture Maps 2026년 11월 공개분(© OpenStreetMap 기여자 등, ODbL)을 50~150m 칸으로 묶었고, 높이 기록이 없는 건물은 낮은 집으로 그렸습니다."}
+    {scene?.buildingYears &&
+      " 건물이 오늘 모습으로 바뀌는 때는 건축물대장(국토교통부 건축HUB, 공공데이터포털) 표제부의 사용승인일을 법정동별로 묶어 정했습니다. 지금 서 있는 건물만 대장에 있어서, 헐리고 다시 지은 자리는 새 건물의 해로 나옵니다."}
   </div>
 
   <script type="application/json" data-city-data set:html={payload} />
