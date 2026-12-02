@@ -98,6 +98,8 @@ export interface CityData {
   places: Place[];
   /** Rivers drawn as vectors over the relief, in 0..1 map units. Water baked into the relief needs none. */
   rivers?: [number, number][][];
+  /** True when scripts/city-timelapse/buildings.py has baked `<id>-buildings.png` (today's real building grid). */
+  buildingGrid?: boolean;
   /** Set when bake.py wrote `<id>-height.png`: the height in metres that its white stands for. Turns on the 3D view. */
   terrainMaxM?: number;
   /** True when bake.py wrote `<id>-water.webp`; it is drawn over the built-up area. */

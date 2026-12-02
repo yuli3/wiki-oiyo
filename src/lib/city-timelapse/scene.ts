@@ -20,7 +20,13 @@ export type ModelKind =
   | "stadium"
   | "bridge"
   | "mound"
-  | "stele";
+  | "stele"
+  | "temple"
+  | "dome"
+  | "arena"
+  | "obelisk"
+  | "fort"
+  | "plaza";
 
 export interface SceneLandmark {
   id: string;
@@ -43,6 +49,12 @@ export interface SceneData {
   extents: { year: number; circles: { x: number; y: number; r: number }[] }[];
   walls: { id: string; closed: boolean; line: [number, number][] }[];
   landmarks: SceneLandmark[];
+  /** Rivers, moats and lakes drawn by hand (cities whose water the elevation data cannot show). */
+  waterways?: { line: [number, number][]; width: number }[];
+  /** True when `<id>-water.webp` is published. */
+  water?: boolean;
+  /** True when `<id>-buildings.png` (today's real building grid) is published. */
+  buildings?: boolean;
 }
 
 export interface SceneFrame {
@@ -207,6 +219,59 @@ function buildModel(kind: ModelKind): THREE.Group {
       g.add(box(0.18, 0.7, 0.1, 0xb9b3a4, 0.1));
       break;
     }
+    case "temple": {
+      g.add(box(1.0, 0.14, 1.5, STONE));
+      g.add(box(0.7, 0.4, 1.1, 0xcfc6b0, 0.14));
+      for (const x of [-0.42, 0.42]) for (const z of [-0.6, -0.2, 0.2, 0.6]) g.add(box(0.08, 0.44, 0.08, STONE, 0.14).translateX(x).translateZ(z));
+      g.add(roof(1.0, 0.24, 1.5, 0xb98a6a, 0.58));
+      break;
+    }
+    case "dome": {
+      g.add(box(1.0, 0.4, 1.3, STONE));
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.3, 18), new THREE.MeshLambertMaterial({ color: STONE }));
+      drum.position.y = 0.55;
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x8fa3a8 }));
+      cap.position.y = 0.7;
+      cap.scale.y = 1.25;
+      g.add(drum, cap, box(0.07, 0.16, 0.07, STONE, 1.14));
+      break;
+    }
+    case "arena": {
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.5, 30, 1, true), new THREE.MeshLambertMaterial({ color: 0xd8cdb4, side: THREE.DoubleSide }));
+      ring.position.y = 0.25;
+      ring.scale.z = 0.82;
+      const seats = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.36, 0.44, 30, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfb49c, side: THREE.DoubleSide }));
+      seats.position.y = 0.24;
+      seats.scale.z = 0.82;
+      const sand = new THREE.Mesh(new THREE.CircleGeometry(0.38, 24), new THREE.MeshLambertMaterial({ color: 0xd9c48f }));
+      sand.rotation.x = -Math.PI / 2;
+      sand.position.y = 0.03;
+      sand.scale.y = 0.82;
+      g.add(ring, seats, sand);
+      break;
+    }
+    case "obelisk": {
+      g.add(box(0.36, 0.14, 0.36, STONE));
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 1.3, 4), new THREE.MeshLambertMaterial({ color: 0xcdbfa3, flatShading: true }));
+      shaft.position.y = 0.79;
+      shaft.rotation.y = Math.PI / 4;
+      g.add(shaft, roof(0.12, 0.14, 0.12, 0xcdbfa3, 1.44));
+      break;
+    }
+    case "fort": {
+      g.add(box(1.3, 0.3, 1.3, 0xb7ad9a));
+      g.add(box(1.0, 0.08, 1.0, GRASS, 0.3));
+      for (const x of [-0.6, 0.6]) for (const z of [-0.6, 0.6]) g.add(box(0.26, 0.44, 0.26, 0xa39a88).translateX(x).translateZ(z));
+      g.add(box(0.44, 0.3, 0.34, 0xe9e4d8, 0.38));
+      g.add(roof(0.6, 0.2, 0.48, TILE, 0.68));
+      break;
+    }
+    case "plaza": {
+      g.add(box(1.4, 0.06, 1.0, 0xe6dfcf));
+      g.add(box(0.22, 0.22, 0.22, STONE, 0.06));
+      g.add(box(0.1, 0.3, 0.1, 0xb9b3a4, 0.28));
+      break;
+    }
   }
   return g;
 }
@@ -214,11 +279,13 @@ function buildModel(kind: ModelKind): THREE.Group {
 export async function createCityScene(host: HTMLElement, data: SceneData): Promise<CityScene> {
   const D = W / data.aspect;
   const base = `/images/city-timelapse/${data.id}`;
-  const [relief, heightImg, water] = await Promise.all([
+  const [relief, heightImg, water, buildingImg] = await Promise.all([
     loadImage(`${base}.webp`),
     loadImage(`${base}-height.png`),
-    loadImage(`${base}-water.webp`).catch(() => null),
+    data.water ? loadImage(`${base}-water.webp`).catch(() => null) : Promise.resolve(null),
+    data.buildings ? loadImage(`${base}-buildings.png`).catch(() => null) : Promise.resolve(null),
   ]);
+  const waterways = data.waterways ?? [];
 
   // --- terrain heights -------------------------------------------------------------
   const hw = heightImg.naturalWidth;
@@ -254,7 +321,50 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
       waterAlpha = wCtx.getImageData(0, 0, MASK_W, maskH).data;
     }
   }
+  // Hand-drawn rivers and lakes join the same mask.
+  let wayAlpha: Uint8ClampedArray | null = null;
+  if (waterways.length) {
+    const wCanvas = canvasOf(MASK_W, maskH);
+    const wCtx = wCanvas.getContext("2d", { willReadFrequently: true });
+    if (wCtx) {
+      wCtx.lineJoin = "round";
+      wCtx.lineCap = "round";
+      wCtx.strokeStyle = "#000";
+      for (const way of waterways) {
+        wCtx.lineWidth = way.width * MASK_W * 1.25;
+        wCtx.beginPath();
+        way.line.forEach(([x, y], i) => (i === 0 ? wCtx.moveTo(x * MASK_W, y * maskH) : wCtx.lineTo(x * MASK_W, y * maskH)));
+        wCtx.stroke();
+      }
+      wayAlpha = wCtx.getImageData(0, 0, MASK_W, maskH).data;
+    }
+  }
+
+  // --- today's real buildings: share of each cell that is built, and how tall -----------
+  let real: { w: number; h: number; px: Uint8ClampedArray } | null = null;
+  if (buildingImg) {
+    const bCanvas = canvasOf(buildingImg.naturalWidth, buildingImg.naturalHeight);
+    const bCtx = bCanvas.getContext("2d", { willReadFrequently: true });
+    if (bCtx) {
+      bCtx.drawImage(buildingImg, 0, 0);
+      real = { w: bCanvas.width, h: bCanvas.height, px: bCtx.getImageData(0, 0, bCanvas.width, bCanvas.height).data };
+    }
+  }
+  /** [covered share 0..1, typical height in metres] of the cell under a point. */
+  const realAt = (u: number, v: number): [number, number] => {
+    if (!real) return [0, 0];
+    const x = Math.min(real.w - 1, Math.max(0, Math.floor(u * real.w)));
+    const y = Math.min(real.h - 1, Math.max(0, Math.floor(v * real.h)));
+    const i = (y * real.w + x) * 4;
+    const mean = real.px[i + 1];
+    const tallest = real.px[i + 2] * 3;
+    return [real.px[i] / 255, mean * 0.55 + tallest * 0.45];
+  };
+
   const isWater = (u: number, v: number) => {
+    const x0 = Math.min(MASK_W - 1, Math.max(0, Math.round(u * (MASK_W - 1))));
+    const y0 = Math.min(maskH - 1, Math.max(0, Math.round(v * (maskH - 1))));
+    if (wayAlpha && wayAlpha[(y0 * MASK_W + x0) * 4 + 3] > 90) return true;
     if (!waterAlpha) return false;
     const x = Math.min(MASK_W - 1, Math.max(0, Math.round(u * (MASK_W - 1))));
     const y = Math.min(maskH - 1, Math.max(0, Math.round(v * (maskH - 1))));
@@ -327,6 +437,15 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
     if (water) ctx.drawImage(water, 0, 0, TEX_W, texH);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
+    for (const [color, grow] of [["rgb(120,160,186)", 1.35], ["rgb(176,212,228)", 1]] as const) {
+      ctx.strokeStyle = color;
+      for (const way of waterways) {
+        ctx.lineWidth = way.width * TEX_W * grow;
+        ctx.beginPath();
+        way.line.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * TEX_W, y * texH) : ctx.lineTo(x * TEX_W, y * texH)));
+        ctx.stroke();
+      }
+    }
     for (const wall of data.walls) {
       const state = frame.walls[wall.id];
       if (!state || state.progress <= 0 || state.gone) continue;
@@ -375,7 +494,7 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
   // --- city blocks ---------------------------------------------------------------------
   const random = seeded(data.id.length * 7919 + 17);
   const step = 1.12;
-  const spots: { u: number; v: number; y: number; w: number; d: number; low: number; tall: number; turn: number; when: number; present: Float32Array }[] = [];
+  const spots: { u: number; v: number; y: number; w: number; d: number; low: number; tall: number; turn: number; when: number; cover: number; realH: number; present: Float32Array }[] = [];
   for (let z = -D / 2 + step; z < D / 2 - step; z += step) {
     for (let x = -W / 2 + step; x < W / 2 - step; x += step) {
       const px = x + (random() - 0.5) * step * 0.6;
@@ -392,6 +511,8 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
         tall: Math.max(0, (random() - 0.95) / 0.05) ** 1.5,
         turn: (random() - 0.5) * 0.5,
         when: random() * 0.6,
+        cover: 0,
+        realH: 0,
         present: new Float32Array(masks.length),
       };
       if (isWater(u, v)) continue;
@@ -402,7 +523,16 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
         spot.present[k] = maskAt(k, u, v) > 0.55 ? 1 : 0;
         if (spot.present[k]) ever = true;
       }
-      if (ever) spots.push(spot);
+      if (!ever) continue;
+      if (real) {
+        const [cover, metres] = realAt(u, v);
+        spot.cover = cover;
+        // Symbolic scale: a 7 m house is still a visible block, a 300 m tower about ten times that.
+        spot.realH = cover > 0.05 ? 0.1 + 0.045 * metres ** 0.75 : 0;
+        spot.w *= 0.72 + 0.5 * Math.min(1, cover / 0.35);
+        spot.d *= 0.72 + 0.5 * Math.min(1, cover / 0.35);
+      }
+      spots.push(spot);
     }
   }
   const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -418,6 +548,7 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
   const TALL_ROOF = new THREE.Color(0xb9cad4);
   const tint = new THREE.Color();
   let modern = 0;
+  let today = 0;
 
   function writeBlocks() {
     for (let i = 0; i < spots.length; i++) {
@@ -429,7 +560,7 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
       else dummy.scale.set(spot.w, h, spot.d);
       dummy.updateMatrix();
       blocks.setMatrixAt(i, dummy.matrix);
-      tint.copy(OLD_ROOF).lerp(NEW_ROOF, modern * (0.55 + spot.when * 0.6)).lerp(TALL_ROOF, spot.tall > 0 ? modern * 0.85 : 0);
+      tint.copy(OLD_ROOF).lerp(NEW_ROOF, modern * (0.55 + spot.when * 0.6)).lerp(TALL_ROOF, (real ? (spot.realH > 0.95 ? today : 0) : 0) + (spot.tall > 0 ? modern * 0.85 * (1 - today) : 0));
       blocks.setColorAt(i, tint);
     }
     blocks.instanceMatrix.needsUpdate = true;
@@ -547,6 +678,8 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
     canvas,
     update(frame) {
       modern = smooth(1950, 2010, frame.year);
+      // From the 1980s the blocks settle into today's real pattern, where that grid is published.
+      today = real ? smooth(1985, 2020, frame.year) : 0;
       const growth = 1 + smooth(1880, 1960, frame.year) * 0.5;
       const a = frame.extentIndex;
       const b = Math.min(masks.length - 1, a + 1);
@@ -555,7 +688,8 @@ export async function createCityScene(host: HTMLElement, data: SceneData): Promi
         const presence = spot.present[a] * (1 - frame.extentT) + spot.present[b] * frame.extentT;
         // Each block appears at its own moment of the blend, so a district fills in house by house.
         const on = smooth(spot.when, spot.when + 0.4, presence);
-        target[i] = on * (spot.low * growth + modern * 0.12 + (spot.tall > 0 ? 0.5 + spot.tall * 1.9 : 0) * modern);
+        const drawn = spot.low * growth + modern * 0.12 + (spot.tall > 0 ? 0.5 + spot.tall * 1.9 : 0) * modern;
+        target[i] = on * (drawn * (1 - today) + spot.realH * today);
       }
       for (const m of marks) {
         const state = frame.landmarks[m.mark.id] ?? "hidden";
