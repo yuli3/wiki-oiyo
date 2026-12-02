@@ -6,6 +6,8 @@ for each city in CITIES:
   public/images/city-timelapse/<city>.webp     shaded relief, with wide water painted in
   public/images/city-timelapse/<city>-water.webp  the same water alone on a transparent ground
                                                (cities with `waterOverlay: true`)
+  public/images/city-timelapse/<city>-height.png  height map for the 3D view (cities with `height_max`,
+                                               which must match `terrainMaxM` in the data file)
   src/lib/city-timelapse/cities/rome-water.ts  (Rome only) Tiber centre line traced from
                                                the elevation grid, in 0..1 map units
 
@@ -30,7 +32,7 @@ CITIES = {
     "rome": dict(zoom=14, south=41.862, north=41.928, west=12.432, east=12.536,
                  low=13, span=62, shade=0.3, fill=13.0, trace_river=True),
     "seoul": dict(zoom=13, south=37.475, north=37.625, west=126.885, east=127.145,
-                  low=10, span=330, shade=0.11, river_max=25.0, river_slope=0.2, river_min_cells=3000),
+                  low=10, span=330, shade=0.11, river_max=25.0, river_slope=0.2, river_min_cells=3000, height_max=560),
     "busan": dict(zoom=13, south=35.035, north=35.235, west=128.94, east=129.2,
                   low=0, span=420, shade=0.1, river_max=4.0, river_min_cells=6000),
     "tokyo": dict(zoom=13, south=35.615, north=35.745, west=139.675, east=139.835,
@@ -193,6 +195,9 @@ def bake(name):
     if water.any():
         water_overlay(water).resize(size, Image.LANCZOS).save(os.path.join(out, f"{name}-water.webp"), quality=80, method=6)
     aspect = round(g.shape[1] / g.shape[0], 4)
+    if c.get("height_max"):  # 8-bit height map for the 3D view: 0 = sea level, 255 = height_max metres
+        hm = np.clip(blur(np.where(water, np.minimum(g, 12), g), 1), 0, c["height_max"]) / c["height_max"] * 255
+        Image.fromarray(hm.astype(np.uint8)).resize((256, round(256 / aspect)), Image.LANCZOS).save(os.path.join(out, f"{name}-height.png"), optimize=True)
     if c.get("trace_river"):
         lib = os.path.join(ROOT, "src", "lib", "city-timelapse", "cities")
         with open(os.path.join(lib, f"{name}-water.ts"), "w") as f:
