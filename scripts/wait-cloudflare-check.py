@@ -85,8 +85,16 @@ def main() -> int:
         time.sleep(delay)
         delay = min(30, delay + 5)
 
-    print(f"Timed out waiting for {CHECK_NAME} on {sha[:7]}", file=sys.stderr)
-    return 1
+    # Cloudflare sometimes finishes the deployment but updates its GitHub check
+    # an hour or more later (11-30: news and wiki both deployed in minutes, check
+    # flipped at +67m). A late status is not a broken site, so warn and skip the
+    # sitemap submission instead of turning main red; the next push resubmits.
+    print(f"::warning::Timed out waiting for {CHECK_NAME} on {sha[:7]}; skipping sitemap submission", flush=True)
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write("ready=false\n")
+    return 0
 
 
 if __name__ == "__main__":

@@ -123,6 +123,7 @@ jobs:
         run: pip install requests python-dotenv google-api-python-client google-auth
 
       - name: Wait for Cloudflare Pages deployment
+        id: cf
         # Submission must follow the deployment for this exact commit. Five
         # minutes was tried on 2026-08-12 to cut the Actions bill, and it timed
         # out on four of five repos — every run burned the full five minutes and
@@ -135,6 +136,7 @@ jobs:
           CLOUDFLARE_CHECK_TIMEOUT: "3600"
 
       - name: Submit sitemap to all engines
+        if: steps.cf.outputs.ready != 'false'
         run: python scripts/sitemap-submit.py
         env:
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
