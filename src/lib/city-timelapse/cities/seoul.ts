@@ -247,6 +247,7 @@ export const SEOUL: CityData = {
   scaleKm: 2,
   waterOverlay: true,
   terrainMaxM: 560,
+  buildingGrid: true,
   eras: ERAS,
   events: EVENTS,
   population: POPULATION,

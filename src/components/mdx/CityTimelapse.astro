@@ -98,6 +98,12 @@ const scene = city.terrainMaxM
         const [x, y] = unit(mark.at);
         return { id: mark.id, x, y, kind: mark.model?.kind ?? "hall", size: mark.model?.size ?? 1, turn: mark.model?.turn ?? 0 };
       }),
+      waterways: [
+        ...(city.rivers ?? []).map((line) => ({ line, width: 0.011 })),
+        ...(city.waterways ?? []).map((way) => ({ line: way.line.map(unit), width: way.thin ? 0.004 : 0.011 })),
+      ],
+      buildings: city.buildingGrid === true,
+      water: city.waterOverlay === true,
     }
   : null;
 
@@ -279,6 +285,9 @@ const payload = JSON.stringify({
 
   <div class="mt-3 text-xs leading-relaxed text-muted-foreground">
     {city.credit}
+    {scene && " 입체 화면의 산 높이와 건물 크기는 잘 보이도록 실제보다 키웠습니다."}
+    {scene?.buildings &&
+      " 1980년대까지의 집 모양은 시가지 범위를 채운 상징이고, 그 뒤로는 오늘날 실제 건물이 있는 자리와 높이로 바뀝니다. 건물 자료: Overture Maps 2026년 11월 공개분(© OpenStreetMap 기여자 등, ODbL)을 50~150m 칸으로 묶었고, 높이 기록이 없는 건물은 낮은 집으로 그렸습니다."}
   </div>
 
   <script type="application/json" data-city-data set:html={payload} />
@@ -535,7 +544,25 @@ const payload = JSON.stringify({
       });
     }
     for (const [id, el] of pinEls) {
-      el.addEventListener("click", () => {
+      el.addEventListener("click", (event) => {
+        // Pins overlap where landmarks crowd together; a tap goes to the pin whose dot is nearest the finger.
+        if (event.detail > 0) {
+          let best = el;
+          let bestDistance = Infinity;
+          for (const other of pinEls.values()) {
+            if (other.hidden) continue;
+            const box = other.getBoundingClientRect();
+            const distance = Math.hypot(box.left + box.width / 2 - event.clientX, box.top + box.height / 2 - event.clientY);
+            if (distance < bestDistance) {
+              bestDistance = distance;
+              best = other;
+            }
+          }
+          if (best !== el) {
+            best.click();
+            return;
+          }
+        }
         const mark = data.landmarks.find((item) => item.id === id);
         if (!mark) return;
         selected = selected === id ? null : id;

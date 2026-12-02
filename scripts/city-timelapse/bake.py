@@ -30,15 +30,15 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
 CITIES = {
     "rome": dict(zoom=14, south=41.862, north=41.928, west=12.432, east=12.536,
-                 low=13, span=62, shade=0.3, fill=13.0, trace_river=True),
+                 low=13, span=62, shade=0.3, fill=13.0, trace_river=True, height_max=150),
     "seoul": dict(zoom=13, south=37.475, north=37.625, west=126.885, east=127.145,
                   low=10, span=330, shade=0.11, river_max=25.0, river_slope=0.2, river_min_cells=3000, height_max=560),
     "busan": dict(zoom=13, south=35.035, north=35.235, west=128.94, east=129.2,
-                  low=0, span=420, shade=0.1, river_max=4.0, river_min_cells=6000),
+                  low=0, span=420, shade=0.1, river_max=4.0, river_min_cells=6000, height_max=660),
     "tokyo": dict(zoom=13, south=35.615, north=35.745, west=139.675, east=139.835,
-                  low=0, span=42, shade=0.3, smooth=5, river_max=3.0, river_slope=0.15, river_min_cells=1500),
+                  low=0, span=42, shade=0.3, smooth=5, river_max=3.0, river_slope=0.15, river_min_cells=1500, height_max=70),
     "beijing": dict(zoom=13, south=39.835, north=39.995, west=116.27, east=116.515,
-                    low=36, span=30, shade=0.25, smooth=9),
+                    low=36, span=30, shade=0.25, smooth=9, height_max=140),
 }
 
 LAND_LOW, LAND_HIGH = (203, 213, 196), (246, 238, 219)
@@ -196,7 +196,7 @@ def bake(name):
         water_overlay(water).resize(size, Image.LANCZOS).save(os.path.join(out, f"{name}-water.webp"), quality=80, method=6)
     aspect = round(g.shape[1] / g.shape[0], 4)
     if c.get("height_max"):  # 8-bit height map for the 3D view: 0 = sea level, 255 = height_max metres
-        hm = np.clip(blur(np.where(water, np.minimum(g, 12), g), 1), 0, c["height_max"]) / c["height_max"] * 255
+        hm = np.clip(blur(np.where(water, np.minimum(g, 12), g), c.get("smooth", 1)), 0, c["height_max"]) / c["height_max"] * 255
         Image.fromarray(hm.astype(np.uint8)).resize((256, round(256 / aspect)), Image.LANCZOS).save(os.path.join(out, f"{name}-height.png"), optimize=True)
     if c.get("trace_river"):
         lib = os.path.join(ROOT, "src", "lib", "city-timelapse", "cities")

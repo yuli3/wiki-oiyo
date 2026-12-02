@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CITIES } from './index.ts';
@@ -113,3 +114,14 @@ test('playback slows down in short eras and never exceeds the base rate', () => 
     for (const era of city.eras) assert.ok(playbackRate(city.eras, last, era.from, 60) >= 1, `${city.id} ${era.name}`);
   }
 });
+
+for (const city of Object.values(CITIES)) {
+  test(`${city.id}: the 3D view has its baked files and a model for every landmark`, () => {
+    const file = (suffix: string) => new URL(`../../../public/images/city-timelapse/${city.id}${suffix}`, import.meta.url);
+    assert.ok(city.terrainMaxM && city.terrainMaxM > 0, 'terrainMaxM');
+    assert.ok(existsSync(file('-height.png')), 'height map');
+    if (city.buildingGrid) assert.ok(existsSync(file('-buildings.png')), 'building grid');
+    if (city.waterOverlay) assert.ok(existsSync(file('-water.webp')), 'water overlay');
+    for (const mark of city.landmarks) assert.ok(mark.model, `${mark.id} has no model`);
+  });
+}
