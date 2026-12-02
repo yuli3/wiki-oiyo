@@ -318,6 +318,14 @@ pre { max-width: 100%; overflow-x: auto; }
 .city-tl-wall { fill: none; stroke: oklch(0.3 0.05 40); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; transition: opacity 0.4s ease; }
 .city-tl-wall-old { opacity: 0.3; stroke-width: 3; }
 .city-tl-wall-gone { opacity: 0; }
+.city-tl-scene { position: absolute; inset: 0; display: none; background: linear-gradient(to bottom, color-mix(in oklch, var(--muted) 55%, var(--card)), var(--muted)); }
+.city-tl-scene canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.city-tl-map[data-mode="3d"] .city-tl-scene { display: block; }
+.city-tl-map[data-mode="3d"] .city-tl-relief, .city-tl-map[data-mode="3d"] .city-tl-overlay, .city-tl-map[data-mode="3d"] .city-tl-compass { visibility: hidden; }
+.city-tl-map[data-mode="3d"] .city-tl-pins { pointer-events: none; }
+.city-tl-map[data-mode="3d"] .city-tl-pin { pointer-events: auto; }
+.city-tl-map[data-mode="3d"] .city-tl-dot { transform: scale(0.55); opacity: 0.85; }
+.city-tl-map[data-mode="3d"] .city-tl-place { display: none; }
 .city-tl-pins { position: absolute; inset: 0; }
 .city-tl-pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: none; cursor: pointer; }
 .city-tl-dot { position: absolute; left: 11px; top: 11px; width: 10px; height: 10px; border-radius: 9999px; background: var(--foreground); border: 2px solid var(--card); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 35%, transparent); transition: transform 0.2s ease; }

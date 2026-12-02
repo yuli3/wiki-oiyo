@@ -50,6 +50,7 @@
     "@types/dompurify": "^3.0.5",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.187.0",
     "astro": "7.4.13",
     "astro-robots-txt": "^1.0.0",
     "canvas-confetti": "^1.9.4",
@@ -72,7 +73,8 @@
     "remark-wiki-link": "^2.0.1",
     "shadcn": "^4.2.0",
     "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",

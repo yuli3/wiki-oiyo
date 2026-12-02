@@ -3,6 +3,7 @@
  * Walls and built-up areas are simplified sketches (약도), not surveyed lines.
  */
 import type { PopulationPoint } from "./logic";
+import type { ModelKind } from "./scene";
 
 export type LatLon = [number, number];
 
@@ -64,6 +65,8 @@ export interface Landmark {
   /** Year it disappears from the map. */
   gone?: number;
   note: string;
+  /** Shape in the 3D view; `size` 1 is the default footprint, `turn` is degrees clockwise from north. */
+  model?: { kind: ModelKind; size?: number; turn?: number };
 }
 
 export interface Place {
@@ -95,6 +98,8 @@ export interface CityData {
   places: Place[];
   /** Rivers drawn as vectors over the relief, in 0..1 map units. Water baked into the relief needs none. */
   rivers?: [number, number][][];
+  /** Set when bake.py wrote `<id>-height.png`: the height in metres that its white stands for. Turns on the 3D view. */
+  terrainMaxM?: number;
   /** True when bake.py wrote `<id>-water.webp`; it is drawn over the built-up area. */
   waterOverlay?: boolean;
   /** Hand-sketched rivers, canals and lakes in [lat, lon], for water the elevation data cannot show. */
