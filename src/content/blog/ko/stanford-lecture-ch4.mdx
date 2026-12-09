@@ -1,0 +1,88 @@
+---
+title: "스탠퍼드 강의 한 편 — 4편: 언어 모델을 직접 만드는 수업 CS336"
+description: "스탠퍼드 CS336 「Language Modeling from Scratch」 2026년 봄 학기를 한국어로 안내합니다. 1강(개요·토큰화), 선수 지식, 과제 다섯 개, 18편 강의를 기초·시스템·스케일링·데이터·사후 학습 묶음으로 나눈 시청 순서를 정리합니다."
+pubDate: 2026-12-09
+tags: ["스탠퍼드", "Stanford Online", "CS336", "언어 모델", "LLM 만들기", "스케일링 법칙", "무료 강의"]
+category: "computer-science"
+track: "academy"
+series: "stanford-lecture"
+chapter: 4
+chapterTitleShort: "CS336 언어 모델 만들기"
+locale: "ko"
+market: "GLOBAL"
+audienceMarket: "KR"
+contentScope: "global"
+localizationMode: "original"
+author: "Oiyo"
+layoutVariant: "lecture-series"
+---
+
+CS336은 "언어 모델을 이해하는 가장 좋은 방법은 직접 만들어 보는 것"이라는 생각으로 만든 수업입니다. 데이터 모으기부터 모델 짜기, 학습, 평가까지 전 과정을 손으로 구현합니다. 이 시리즈에서 가장 어려운 편이지만, 1강만큼은 누구나 볼 만합니다. AI 회사들이 실제로 무엇에 돈과 시간을 쓰는지 큰 그림을 보여 주기 때문입니다(1강 조회 수 약 45만 회, 2026-12-09 기준).
+
+<Callout type="note" title="먼저 알아 둘 것">
+- 영상은 Stanford Online 공식 유튜브 채널의 영상을 그대로 보여 주기만 합니다. 대본을 옮기거나 영상을 다시 올리지 않습니다.
+- 강의 목록은 유튜브 재생목록, 선수 지식과 과제는 수업 홈페이지(2026-12-09 확인)를 따랐습니다.
+- Oiyo는 스탠퍼드대, Stanford Online과 관계가 없습니다.
+</Callout>
+
+---
+
+## 한눈에 보기
+
+| 항목 | 내용 |
+|---|---|
+| 강의 | Stanford CS336: Language Modeling from Scratch, 2026년 봄 학기 |
+| 강사 | Percy Liang, Tatsunori Hashimoto (스탠퍼드대 컴퓨터과학과) |
+| 분량 | 재생목록 18편 (1강 약 1시간 19분, 유튜브 공개 2026-04-14) |
+| 언어 | 영어 (유튜브 자동 번역 한국어 자막) |
+| 난이도 | 대학원 수준, 구현 위주. 홈페이지는 코드 양이 다른 AI 수업보다 "적어도 열 배"라고 밝힘 |
+| 선수 지식 | 파이썬·소프트웨어 개발 실력, PyTorch와 딥러닝, 미적분·선형대수, 확률·통계, 머신러닝 기초 |
+| 이런 분께 | 1강: AI 산업이 궁금한 누구나 / 전체: LLM을 직접 학습시켜 보려는 개발자·연구자 |
+
+<OfficialVideo id="JuoVZkPBiKk" title="Stanford CS336 Language Modeling from Scratch | Spring 2026 | Lecture 1: Overview, Tokenization" channel="Stanford Online" note="수업 전체 개요와 함께, 글을 토큰으로 나누는 방법(토큰화)을 처음부터 구현하는 관점에서 설명합니다." />
+
+---
+
+## 과제 다섯 개가 곧 수업의 뼈대
+
+홈페이지가 밝힌 과제를 보면 이 수업이 무엇을 가르치는지 한눈에 보입니다.
+
+| 과제 | 직접 만드는 것 |
+|---|---|
+| 1. 기초 | 토크나이저, 모델 구조, 옵티마이저를 짜고 작은 언어 모델 학습 |
+| 2. 시스템 | 1번 모델의 속도·메모리 측정, Triton으로 FlashAttention2 구현, 여러 GPU 분산 학습 |
+| 3. 스케일링 | 학습 API를 불러 실험하고 "모델을 키우면 성능이 얼마나 오르나"(스케일링 법칙) 맞추기 |
+| 4. 데이터 | 웹 전체를 긁은 원자료(Common Crawl)를 거르고 중복을 지워 학습 데이터로 만들기 |
+| 5. 정렬·추론 | 미세 조정과 강화학습으로 수학 풀이 능력 키우기, 선택으로 DPO 같은 안전 정렬 |
+
+---
+
+## 18편을 다섯 묶음으로: 시청 순서 안내
+
+| 묶음 | 강의 | 배우는 것 | 추천 |
+|---|---|---|---|
+| ① 기초 | 1~4강 | 개요·토큰화, PyTorch, 모델 구조, 어텐션 대안 | ★★ 1강은 모두 |
+| ② 시스템 | 5~8강 | GPU·TPU, 커널·Triton·XLA, 병렬화 두 시간 | 개발자 |
+| ③ 스케일링·추론 | 9~11강 | 스케일링 법칙, 추론(서비스) 비용 | ★ |
+| ④ 평가·데이터 | 12~14강 | 평가, 데이터 출처와 정제 | ★ 기획자에게도 유익 |
+| ⑤ 사후 학습 | 15~17강, 특강 | 중간·사후 학습, 검증 가능한 보상 강화학습(RLVR), 정렬과 멀티모달, Dan Fu 특강 | ★★ |
+
+**개발자가 아닌 분의 지름길**: 1강 → 9강(스케일링 법칙) → 12강(평가) → 13강(데이터). 코드 없이도 "왜 AI 모델은 점점 커지는지, 좋은 데이터가 왜 중요한지"가 잡힙니다. 개념이 낯설면 [2편](/ko/stanford-lecture-ch2/)의 CME295 1강을 먼저 보세요.
+
+---
+
+## 오늘부터 써먹기
+
+1. **AI 뉴스에서 "파라미터 수·학습 데이터·컴퓨팅"을 따로 본다.** 이 수업이 강조하듯 셋은 서로 다른 비용이고, 무엇을 늘렸는지에 따라 의미가 다릅니다.
+2. **"데이터가 경쟁력"이라는 말을 구체적으로 이해한다.** 4번 과제처럼 웹 자료의 대부분은 걸러지고 버려집니다. 깨끗한 자료를 갖는 것이 곧 자산입니다.
+3. **직접 해 보고 싶다면 과제 1부터.** 홈페이지에 공개된 과제를 혼자 따라 해 보는 사람도 많습니다. 수강 등록 없이 볼 수 있는 범위는 홈페이지에서 확인하세요.
+
+---
+
+## 공식 출처 확인
+
+- 강의 영상: [Stanford CS336, Spring 2026, Lecture 1: Overview, Tokenization (Stanford Online, YouTube)](https://www.youtube.com/watch?v=JuoVZkPBiKk) — 담당 교수·공개일, 2026-12-09 확인
+- 전체 재생목록: [Stanford CS336: Language Modeling from Scratch | Spring 2026](https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV) — 18편, 2026-12-09 확인
+- 수업 홈페이지: [CS336 Language Modeling from Scratch (cs336.stanford.edu)](https://cs336.stanford.edu/) — Prerequisites·Assignments 문단, 2026-12-09 확인
+
+영상 저작권은 Stanford University에 있습니다. 이 글은 강의를 보러 가기 위한 안내이며, 강의 내용을 대신하지 않습니다.

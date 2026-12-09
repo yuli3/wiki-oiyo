@@ -1,0 +1,121 @@
+---
+title: "스탠퍼드 강의 한 편 — 2편: 트랜스포머는 어떻게 생겼나 (CME295 1강)"
+description: "스탠퍼드 CME295 「Transformers & Large Language Models」 2026년 가을 학기 1강을 한국어로 안내합니다. 토큰화, word2vec, RNN·LSTM에서 어텐션과 트랜스포머 구조까지, 구간별 시청 안내와 9강 전체 지도를 함께 정리합니다."
+pubDate: 2026-12-09
+tags: ["스탠퍼드", "Stanford Online", "CME295", "트랜스포머", "어텐션", "LLM", "토큰화", "무료 강의"]
+category: "computer-science"
+track: "academy"
+series: "stanford-lecture"
+chapter: 2
+chapterTitleShort: "트랜스포머 구조"
+locale: "ko"
+market: "GLOBAL"
+audienceMarket: "KR"
+contentScope: "global"
+localizationMode: "original"
+author: "Oiyo"
+layoutVariant: "lecture-series"
+---
+
+[1편](/ko/stanford-lecture-ch1/)이 코딩 없이 듣는 AI 교양이었다면, 2편은 한 걸음 안으로 들어갑니다. ChatGPT·Claude·Gemini가 모두 쓰는 **트랜스포머**라는 구조를 처음부터 설명하는 스탠퍼드 CME295의 첫 강의입니다. Stanford Online 채널에서 조회 수가 가장 많은 최근 강의 가운데 하나입니다(2026-12-09 기준 약 119만 회).
+
+<Callout type="note" title="먼저 알아 둘 것">
+- 영상은 Stanford Online 공식 유튜브 채널의 영상을 그대로 보여 주기만 합니다. 대본을 옮기거나 영상을 다시 올리지 않습니다.
+- 정리는 영상 설명의 구간 목록과 수업 홈페이지의 강의 계획(2026-12-09 확인), 강의가 다루는 개념을 바탕으로 Oiyo가 따로 쓴 것입니다.
+- Oiyo는 스탠퍼드대, Stanford Online과 관계가 없습니다.
+</Callout>
+
+---
+
+## 한눈에 보기
+
+| 항목 | 내용 |
+|---|---|
+| 강의 | Stanford CME295: Transformers & Large Language Models, 1강 |
+| 강사 | Afshine Amidi, Shervine Amidi (스탠퍼드대 겸임교수) |
+| 학기 | 2026년 가을 (유튜브 공개 2026-09-28) |
+| 길이 | 약 1시간 44분 |
+| 언어 | 영어 (유튜브 자동 번역 한국어 자막) |
+| 난이도 | 중급 입문. 행렬 곱셈·확률을 조금 알면 편함. 코딩은 몰라도 따라갈 수 있음 |
+| 이런 분께 | AI 서비스를 기획·도입하는 직장인, 개발자로 넘어가려는 분, "어텐션"이 무슨 뜻인지 제대로 알고 싶은 분 |
+
+<OfficialVideo id="114i2Kz-LZA" title="Stanford CME295 Transformers & LLMs | Autumn 2026 | Lecture 1 - Transformers" channel="Stanford Online" note="글을 숫자로 바꾸는 토큰화부터 셀프 어텐션, 인코더·디코더 구조, 처음부터 끝까지 이어지는 예제까지 다룹니다." />
+
+---
+
+## 이 강의에서 배우는 것 네 가지
+
+### 1. 글을 숫자로 바꾸기: 토큰화와 임베딩
+
+컴퓨터는 글자를 바로 계산하지 못합니다. 그래서 문장을 **토큰**이라는 조각으로 나누고, 각 조각을 숫자 목록(벡터, 임베딩)으로 바꿉니다. 강의는 단어 단위·글자 단위·그 중간(서브워드) 방식의 장단점을 비교한 뒤, 비슷한 뜻의 단어가 비슷한 숫자를 갖게 만드는 **word2vec**을 소개합니다.
+
+### 2. 순서대로 읽는 방식의 한계: RNN과 LSTM
+
+트랜스포머 이전에는 문장을 앞에서부터 한 단어씩 읽는 RNN·LSTM을 주로 썼습니다. 이 방식은 문장이 길어지면 앞부분을 잊기 쉽고, 한 단어씩 차례로 계산해야 해서 느립니다. 트랜스포머가 왜 나왔는지 이해하려면 이 한계부터 알아야 합니다.
+
+### 3. 어텐션: 문장 전체를 한 번에 보며 "어디를 볼지" 고르기
+
+**셀프 어텐션**은 문장 속 모든 단어가 서로를 한 번에 보고, 지금 단어를 이해하는 데 어떤 단어가 중요한지 점수를 매기는 방식입니다. 강의는 이를 **질문(Query)·열쇠(Key)·값(Value)** 세 가지 역할로 설명합니다. 도서관에서 질문을 들고 책 제목(열쇠)과 맞춰 본 뒤, 잘 맞는 책의 내용(값)을 더 많이 가져오는 모습에 비유할 수 있습니다.
+
+### 4. 트랜스포머의 뼈대: 인코더와 디코더
+
+어텐션 층을 여러 겹 쌓은 것이 트랜스포머입니다. 입력을 이해하는 **인코더**, 답을 한 토큰씩 만들어 내는 **디코더**로 나뉘고, 요즘 챗봇 대부분은 디코더 쪽을 크게 키운 형태입니다. 강의 끝에는 계산을 빠르게 하는 요령과, 입력부터 출력까지 한 번에 따라가는 예제가 있습니다.
+
+---
+
+## 어디부터 볼까: 구간별 시청 안내
+
+| 시간 | 내용 | 추천 |
+|---|---|---|
+| [0:00](https://www.youtube.com/watch?v=114i2Kz-LZA&t=0s) | 인사, 작년 수업과 달라진 점, 수업 운영 | 건너뛰어도 됨 |
+| [12:42](https://www.youtube.com/watch?v=114i2Kz-LZA&t=762s) | 언어 모델 발전 연표 | ★ |
+| [16:56](https://www.youtube.com/watch?v=114i2Kz-LZA&t=1016s) | 토큰화 | ★ |
+| [37:27](https://www.youtube.com/watch?v=114i2Kz-LZA&t=2247s) | word2vec (CBOW, Skip-gram) | |
+| [48:26](https://www.youtube.com/watch?v=114i2Kz-LZA&t=2906s) | RNN, LSTM | |
+| [55:18](https://www.youtube.com/watch?v=114i2Kz-LZA&t=3318s) | 어텐션 | ★★ |
+| [57:16](https://www.youtube.com/watch?v=114i2Kz-LZA&t=3436s) | 셀프 어텐션 | ★★ |
+| [59:54](https://www.youtube.com/watch?v=114i2Kz-LZA&t=3594s) | Query, Key, Value | ★★ 시간이 없으면 여기부터 |
+| [1:09:35](https://www.youtube.com/watch?v=114i2Kz-LZA&t=4175s) | 트랜스포머 구조 | ★★ |
+| [1:12:19](https://www.youtube.com/watch?v=114i2Kz-LZA&t=4339s) | 입력 처리 | |
+| [1:16:27](https://www.youtube.com/watch?v=114i2Kz-LZA&t=4587s) | 인코더 | |
+| [1:18:19](https://www.youtube.com/watch?v=114i2Kz-LZA&t=4699s) | 디코더 | |
+| [1:22:16](https://www.youtube.com/watch?v=114i2Kz-LZA&t=4936s) | 계산 요령 | |
+| [1:27:35](https://www.youtube.com/watch?v=114i2Kz-LZA&t=5255s) | 처음부터 끝까지 예제 | ★ |
+
+> 한국어 자막: 플레이어 설정(톱니바퀴) → 자막 → 자동 번역 → 한국어. 수식이 나오는 구간은 화면의 그림을 함께 보면 자막보다 이해가 빠릅니다.
+
+---
+
+## 이 수업 전체 지도 (2026년 가을)
+
+수업 홈페이지 강의 계획 기준입니다. 1강을 보고 더 궁금한 주제로 바로 건너가도 됩니다.
+
+| 강 | 주제 | 이런 질문에 답함 |
+|---|---|---|
+| 1 | 트랜스포머 | AI는 글을 어떻게 숫자로 바꾸고 이해하나 |
+| 2 | 대규모 언어 모델 | 모델 종류, 전문가 혼합(MoE), 긴 문맥은 어떻게 다루나 |
+| 3 | LLM 학습 | 사전 학습, 미세 조정, LoRA, RLHF·DPO, 추론 능력 |
+| 4 | LLM과 강화학습 | 보상 설계, PPO, GRPO |
+| 5 | LLM 시스템 | 분산 학습, KV 캐시, 추측 디코딩, 하드웨어 |
+| 6 | AI 에이전트 | 도구 호출, MCP, 기억·검색, 코딩 에이전트 |
+| 7 | LLM 평가 | AI가 AI를 채점할 때 생기는 편향, 벤치마크 |
+| 8 | 확산 LLM | 그림 생성에 쓰던 확산 방식으로 글 만들기 |
+| 9 | 최신 흐름 | 멀티모달, 정리 |
+
+---
+
+## 오늘부터 써먹기
+
+1. **"토큰 수"가 왜 요금과 길이 제한의 단위인지 이해한다.** 한국어는 같은 뜻이라도 영어보다 토큰이 더 많이 나오는 경우가 있어, 긴 한국어 문서는 요약을 먼저 넣는 편이 경제적입니다.
+2. **"어텐션"을 마케팅 용어로 듣지 않는다.** 문장 속 단어끼리 서로 참고하는 계산 방식일 뿐입니다. 이것을 알면 AI 제품 소개의 과장을 걸러 듣기 쉬워집니다.
+3. **더 쉬운 길이 필요하면 [1편](/ko/stanford-lecture-ch1/)부터.** 다음 단계로 직접 만들어 보고 싶다면 CS336을 다루는 4편으로 이어 가세요.
+
+---
+
+## 공식 출처 확인
+
+- 강의 영상: [Stanford CME295 Transformers & LLMs, Autumn 2026, Lecture 1 (Stanford Online, YouTube)](https://www.youtube.com/watch?v=114i2Kz-LZA) — 영상 설명의 구간 목록, 2026-12-09 확인
+- 강의 계획: [CME295 Syllabus (cme295.stanford.edu)](https://cme295.stanford.edu/syllabus/) — 강별 주제, 2026-12-09 확인
+- 전체 재생목록: [Stanford CME295: Transformers and Large Language Models | Autumn 2026](https://www.youtube.com/playlist?list=PLakGfbKCei80)
+
+영상 저작권은 Stanford University에 있습니다. 이 글은 강의를 보러 가기 위한 안내이며, 강의 내용을 대신하지 않습니다.
