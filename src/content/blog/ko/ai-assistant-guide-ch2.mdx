@@ -1,0 +1,82 @@
+---
+title: "AI 비서 선택 가이드 — 2편: 개발자 코딩 비서와 무료·로컬 AI(Ollama·LM Studio) 기준"
+description: "IDE형·터미널형 코딩 AI 비서(Claude Code, Codex, Copilot, Cursor, Windsurf)의 구조 차이와 Apple Silicon Mac RAM 16GB·24GB·32GB별 무료 로컬 AI 실행 기준을 정리합니다."
+pubDate: 2026-12-12
+tags: ["코딩 AI", "Claude Code", "Codex", "Copilot", "Cursor", "Ollama", "LM Studio", "로컬 AI"]
+category: "computer-science"
+track: "academy"
+series: "ai-assistant-guide"
+chapter: 2
+chapterTitleShort: "코딩·로컬 AI 기준"
+locale: "ko"
+market: "GLOBAL"
+audienceMarket: "KR"
+contentScope: "global"
+localizationMode: "original"
+author: "Oiyo"
+layoutVariant: "lecture-series"
+---
+
+1편에서 일반 업무용 AI 비서 4대 유형을 살펴봤다면, 2편은 **코드를 직접 만지는 개발자·1인 제작자**와 **구독료 0원·보안 환경에서 AI를 쓰고 싶은 사용자**를 위한 심화 가이드입니다.
+
+코딩 AI는 크게 **에디터 통합형(IDE)**, **터미널 자율 에이전트형(CLI)**, **로컬 오프라인 실행형** 세 갈래로 나뉩니다. 내 작업 습관과 장비 사양(RAM)을 먼저 확인하면 불필요한 중복 결제를 막을 수 있습니다.
+
+<Callout type="note" title="읽기 전 확인">
+- 요금과 모델 요구 사양은 2026년 12월 12일 기준 공식 안내 페이지와 공개 하드웨어 가이드를 대조해 정리했습니다.
+- 실제 요금 비교표와 상황별 견적은 [OIYO 뉴스 전문가 리뷰 3편](https://news.oiyo.net/expert-review/ai-coding-assistants-2026-12/)에서 함께 보실 수 있습니다.
+</Callout>
+
+---
+
+## 1. 코딩 AI 비서 3가지 방식 비교
+
+| 구분 | 대표 도구 | 작동 방식 | 가장 잘 맞는 상황 |
+|---|---|---|---|
+| **에디터 통합형 (IDE)** | GitHub Copilot · Cursor · Windsurf | 코드를 치는 동안 실시간 자동완성(Tab)과 파일별 시각 diff 제공 | 직접 코드를 작성하며 속도를 높이고 눈으로 한 줄씩 확인하고 싶을 때 |
+| **터미널 에이전트형 (CLI)** | Claude Code · OpenAI Codex | 저장소 읽기 → 수정 → 테스트 실행 → 오류 수정 → 커밋까지 일괄 수행 | 여러 파일 리팩터링, 버그 추적, 반복 파이프라인 자동화가 많을 때 |
+| **로컬 오프라인형 (\$0)** | Ollama · LM Studio | 내 PC·Mac 메모리에 오픈웨이트 모델을 올려 인터넷 없이 실행 | 사내 비공개 코드, 개인 재무·민감 문서, 대량 반복 분류를 무료로 돌릴 때 |
+
+---
+
+## 2. 무료·로컬 AI, 내 Mac 사양으로 어디까지 될까?
+
+Apple Silicon Mac은 CPU와 GPU가 **통합 메모리(Unified Memory)**를 함께 쓰기 때문에, 로컬 AI 성능을 가르는 가장 큰 변수는 **RAM 용량**입니다. macOS와 브라우저·기본 앱이 보통 4~6GB를 차지하므로, **전체 RAM의 약 70%를 안전한 모델 예산**으로 잡는 것이 실전 기준입니다.
+
+| Mac 통합 메모리 | 안전한 모델 예산 | 적정 모델 규모 (4-bit 양자화 기준) | 현실적인 활용 범위 |
+|---|---:|---|---|
+| **16GB RAM** | 약 11GB | 3B ~ 9B 밀집 모델 | 입문 채팅, 짧은 코드 보조, 간단한 요약·태그 분류 (긴 컨텍스트는 제약) |
+| **24GB RAM** | 약 17GB | 8B ~ 20B 또는 효율형 MoE(26B~35B 경량 양자화) | 일상 개발 보조, 가성비 균형점, 안정적인 로컬 에이전트 서브 모델 |
+| **32GB RAM 이상** | 약 22GB+ | 14B ~ 30B 표준 양자화 · 35B MoE | 본격 개발 보조, 긴 컨텍스트(50K+ 토큰) 유지, 다중 앱 동시 실행 |
+
+### Ollama vs LM Studio 고르는 기준
+- **Ollama**: 터미널 명령(`ollama run`)과 백그라운드 로컬 API 서버에 최적화돼 있어 자동화 스크립트·에이전트·IDE 연동에 가볍고 편리합니다.
+- **LM Studio**: 클릭만으로 모델을 검색·다운로드하는 데스크톱 앱(GUI)으로, `llama.cpp(GGUF)`와 Apple 전용 `MLX` 엔진을 모두 지원해 입문자도 쉽게 시작할 수 있습니다.
+
+---
+
+## 3. 실전에서 버그와 비용을 함께 줄이는 3원칙
+
+1. **작업 격리(Git Worktree) 먼저 켜기**: 자율 코딩 에이전트에게 여러 파일 수정을 맡길 때는 메인 작업 폴더를 바로 건드리지 말고 별도 브랜치·워크트리에서 실행한 뒤 테스트 통과본만 합치세요.
+2. **작성 모델과 검증 계층 분리하기**: AI가 "완료했다"고 답해도 실제 빌드(`npm run build`), 린트, 단위 테스트 로그를 직접 확인해야 합니다. 가능하면 다른 모델이나 자동 CI로 교차 점검하는 편이 안전합니다.
+3. **반복·저난도 작업은 로컬 무료 모델로 빼기**: 단순 분류·키워드 정리·포맷 변환까지 고가 클라우드 모델 한도로 소모하지 말고, 로컬 AI나 정해진 스크립트로 분리하면 월 구독 한도를 핵심 설계에만 쓸 수 있습니다.
+
+---
+
+## 함께 읽으면 좋은 글
+
+- 1편: [AI 비서 선택 가이드 — 1편: 챗GPT·클로드·제미나이·퍼플렉시티 구조와 기준 비교](/ko/ai-assistant-guide-ch1/)
+- 최신 요금표·견적: [OIYO 뉴스 전문가 리뷰 — 2026년 12월 코딩 AI 비서 6종 비교](https://news.oiyo.net/expert-review/ai-coding-assistants-2026-12/)
+- 무료 전문 도구·스킬: [OIYO 도구·법령 길잡이 (tools.oiyo.net)](https://tools.oiyo.net) · [oiyo-skills 저장소](https://github.com/yuli3/oiyo-skills)
+
+---
+
+## 참고 출처 (2026-12-12 확인)
+
+1. [Anthropic Claude 공식 요금 안내](https://www.anthropic.com/pricing)
+2. [OpenAI ChatGPT · Codex 공식 요금 안내](https://openai.com/chatgpt/pricing/)
+3. [GitHub Copilot 공식 요금 안내](https://github.com/features/copilot/plans)
+4. [Cursor 공식 요금 안내](https://www.cursor.com/pricing)
+5. [Windsurf 공식 요금 안내](https://windsurf.com/pricing)
+6. [Ollama 공식 문서](https://ollama.com/)
+7. [LM Studio 공식 사이트](https://lmstudio.ai/)
+8. [Arena AI 공개 리더보드](https://arena.ai/leaderboard)
