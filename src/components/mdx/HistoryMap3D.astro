@@ -1,0 +1,444 @@
+---
+/**
+ * HistoryMap3D — 실제 위성 사진과 지형 위에 시대별 세력 범위를 칠해 장(章)마다 넘겨 보는 3D 역사 지도.
+ * 사용: <HistoryMap3D map="han-river" />  (지도 목록은 src/lib/history-map/index.ts)
+ *
+ * 바탕은 scripts/history-map/bake.py 가 공개 자료(Copernicus Sentinel-2, Copernicus DEM)로 구운 이미지,
+ * 세력 범위와 장 설명은 src/lib/history-map/maps/ 의 약도 자료다. 3D는 화면 가까이 오면 불러오고,
+ * WebGL이 없거나 불러오기 전에는 같은 내용을 평면 지도로 보여 준다.
+ */
+import { HISTORY_MAPS } from "@/lib/history-map";
+import { formatYear, toMap } from "@/lib/history-map/logic";
+import type { LatLon } from "@/lib/history-map/types";
+
+interface Props {
+  map: string;
+}
+
+const data = HISTORY_MAPS[Astro.props.map];
+if (!data) throw new Error(`HistoryMap3D: unknown map "${Astro.props.map}"`);
+
+const VW = 1000;
+const VH = Math.round(VW / data.aspect);
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const at = (point: LatLon): [number, number] => {
+  const [x, y] = toMap(data.map, point);
+  return [r1(x * VW), r1(y * VH)];
+};
+const colorOf = (id: string) => data.powers.find((p) => p.id === id)?.rgb ?? "128, 128, 128";
+const steps = data.steps.map((step, index) => ({
+  index,
+  badge: step.year === undefined ? "땅" : formatYear(step.year),
+  chip: step.year === undefined ? "땅" : String(step.year),
+  ...step,
+  shapes: step.territories.map((territory) => ({
+    rgb: colorOf(territory.power),
+    name: data.powers.find((p) => p.id === territory.power)?.name ?? territory.power,
+    d: territory.shapes.map((shape) => shape.map((point, i) => `${i === 0 ? "M" : "L"}${at(point).join(" ")}`).join(" ") + " Z").join(" "),
+    label: at(territory.label),
+  })),
+  pins: step.places
+    .map((id) => data.places.find((p) => p.id === id))
+    .filter((p) => p !== undefined)
+    .map((p) => ({ ...p, xy: at(p.at) })),
+}));
+const clipId = `hm-clip-${data.id}`;
+---
+
+<section class="not-prose my-8 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6" data-history-map={data.id}>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+    <div>
+      <div class="text-xs font-semibold text-muted-foreground">3D 지도 · {data.title}</div>
+      <div class="text-3xl font-extrabold leading-tight tabular-nums text-foreground" data-hm-badge aria-live="polite">{steps[0].badge}</div>
+    </div>
+    <ul class="flex flex-wrap gap-3 text-xs text-muted-foreground" aria-label="색 설명">
+      {
+        data.powers.map((power) => (
+          <li class="flex items-center gap-1.5">
+            <svg class="size-3" viewBox="0 0 12 12" aria-hidden="true">
+              <rect width="12" height="12" rx="3" fill={`rgb(${power.rgb})`} />
+            </svg>
+            {power.name}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="relative mt-3 aspect-square touch-pan-y overflow-hidden rounded-lg bg-foreground" data-hm-map>
+    <img
+      src={`/images/history-map/${data.id}.webp`}
+      width="2048"
+      height={Math.round(2048 / data.aspect)}
+      alt={data.imageAlt}
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 size-full object-contain"
+      data-hm-photo
+    />
+    <svg class="absolute inset-0 size-full" viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label={`${data.title}: 장마다 바뀌는 세력 범위`} data-hm-flat>
+      <defs>
+        <mask id={clipId} maskUnits="userSpaceOnUse" x="0" y="0" width={VW} height={VH}>
+          <image href={`/images/history-map/${data.id}-land.png`} x="0" y="0" width={VW} height={VH} preserveAspectRatio="none" />
+        </mask>
+      </defs>
+      {
+        steps.map((step) => (
+          <g data-hm-step-layer={step.index} visibility={step.index === 0 ? "visible" : "hidden"}>
+            <g mask={`url(#${clipId})`}>
+              {step.shapes.map((shape) => (
+                <path d={shape.d} fill={`rgba(${shape.rgb}, 0.34)`} stroke={`rgb(${shape.rgb})`} stroke-width="2.5" stroke-linejoin="round" />
+              ))}
+            </g>
+            {step.shapes.map((shape) => (
+              <text x={shape.label[0]} y={shape.label[1]} text-anchor="middle" class="fill-background stroke-foreground" font-size="30" font-weight="800" stroke-opacity="0.7" stroke-width="5" paint-order="stroke">
+                {shape.name}
+              </text>
+            ))}
+            {step.pins.map((pin) => (
+              <g>
+                <circle cx={pin.xy[0]} cy={pin.xy[1]} r="6" class={pin.kind === "battle" ? "fill-destructive stroke-foreground" : "fill-background stroke-foreground"} stroke-width="2.5" />
+                <text x={pin.xy[0] + 10} y={pin.xy[1] + 6} class="fill-background stroke-foreground" font-size="20" font-weight="700" stroke-opacity="0.75" stroke-width="4" paint-order="stroke">
+                  {pin.name}
+                </text>
+              </g>
+            ))}
+          </g>
+        ))
+      }
+    </svg>
+    <div class="absolute inset-0 size-full cursor-grab" data-hm-scene aria-hidden="true" hidden></div>
+    <div class="pointer-events-none absolute inset-0 size-full" data-hm-labels aria-hidden="true" hidden></div>
+    <button
+      type="button"
+      class="absolute left-2 top-2 z-10 min-h-8 rounded-md border border-border bg-card/90 px-2.5 text-xs font-semibold text-foreground shadow-xs"
+      data-hm-mode
+      aria-pressed="true"
+      hidden
+    >
+      평면으로 보기
+    </button>
+    <p class="pointer-events-none absolute bottom-2 right-2 m-0 rounded-full bg-foreground/70 px-2 py-0.5 text-xs text-background" data-hm-hint hidden>끌어서 돌려 보기</p>
+  </div>
+
+  <div class="mt-3 flex items-center gap-2">
+    <button type="button" class="min-h-10 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold text-foreground" data-hm-prev aria-label="이전 장">
+      ◀
+    </button>
+    <ol class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="장 고르기">
+      {
+        steps.map((step) => (
+          <li>
+            <button
+              type="button"
+              class="min-h-10 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold tabular-nums text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              data-hm-chip={step.index}
+              aria-pressed={step.index === 0 ? "true" : "false"}
+              aria-label={`${step.index + 1}장 ${step.badge} ${step.title}`}
+            >
+              {step.chip}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <button type="button" class="min-h-10 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold text-foreground" data-hm-next aria-label="다음 장">
+      ▶
+    </button>
+  </div>
+  <div class="mt-2 flex justify-end">
+    <button type="button" class="min-h-10 rounded-md border border-border bg-background px-3 text-sm font-semibold text-foreground" data-hm-play aria-pressed="false">
+      처음부터 재생
+    </button>
+  </div>
+
+  {
+    steps.map((step) => (
+      <div class="mt-4" data-hm-text={step.index} hidden={step.index !== 0}>
+        <h3 class="text-base font-bold text-foreground">
+          {step.index + 1}장 · {step.title}
+        </h3>
+        <p class="mt-1 text-sm leading-relaxed text-foreground">{step.text}</p>
+        <p class="mt-2 text-xs text-muted-foreground">
+          사료:{" "}
+          {step.sources.map((source, i) => (
+            <>
+              {i > 0 && " · "}
+              {source.url ? (
+                <a class="underline underline-offset-2" href={source.url} rel="noopener" target="_blank">
+                  {source.label}
+                </a>
+              ) : (
+                source.label
+              )}
+            </>
+          ))}
+        </p>
+      </div>
+    ))
+  }
+
+  <ul class="mt-4 space-y-0.5 border-t border-border pt-3 text-xs text-muted-foreground" aria-label="지도 자료 출처">
+    {
+      data.credits.map((credit) => (
+        <li>
+          {credit.url ? (
+            <a class="underline underline-offset-2" href={credit.url} rel="noopener" target="_blank">
+              {credit.label}
+            </a>
+          ) : (
+            credit.label
+          )}
+        </li>
+      ))
+    }
+    <li>입체 화면의 높이는 실제보다 14배 과장했습니다.</li>
+  </ul>
+</section>
+
+
+<script>
+  import { HISTORY_MAPS } from "@/lib/history-map";
+  import type { MapScene, ViewOffset } from "@/lib/history-map/scene";
+
+  const FLIGHT_MS = 1800;
+  const PLAY_HOLD_MS = 7000;
+
+  function setup(root: HTMLElement) {
+    if (root.dataset.hmReady) return;
+    root.dataset.hmReady = "1";
+    const data = HISTORY_MAPS[root.dataset.historyMap ?? ""];
+    if (!data) return;
+    const map = root.querySelector<HTMLElement>("[data-hm-map]")!;
+    const host = root.querySelector<HTMLElement>("[data-hm-scene]")!;
+    const labels = root.querySelector<HTMLElement>("[data-hm-labels]")!;
+    const photo = root.querySelector<HTMLElement>("[data-hm-photo]")!;
+    const flat = root.querySelector<SVGSVGElement>("[data-hm-flat]")!;
+    const badge = root.querySelector<HTMLElement>("[data-hm-badge]")!;
+    const modeToggle = root.querySelector<HTMLButtonElement>("[data-hm-mode]");
+    const hint = root.querySelector<HTMLElement>("[data-hm-hint]");
+    const playButton = root.querySelector<HTMLButtonElement>("[data-hm-play]")!;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-hm-chip]")];
+    const texts = [...root.querySelectorAll<HTMLElement>("[data-hm-text]")];
+    const layers = [...root.querySelectorAll<SVGGElement>("[data-hm-step-layer]")];
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let current = 0;
+    let from = 0;
+    let flightStart = 0;
+    let scene: MapScene | null = null;
+    let solid = false;
+    let frame = 0;
+    let playing = false;
+    let playTimer = 0;
+    const offset: ViewOffset = { turn: 0, tilt: 0, zoom: 1 };
+
+    // HTML labels for the 3D view: one per power name and place, shown per step.
+    const tags = new Map<string, HTMLElement>();
+    const tag = (key: string, text: string, kind: string, placeKind?: string) => {
+      let el = tags.get(key);
+      if (!el) {
+        el = document.createElement("span");
+        Object.assign(el.style, {
+          position: "absolute",
+          whiteSpace: "nowrap",
+          color: "#fff",
+          fontWeight: "800",
+          textShadow: "0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5)",
+          transition: "opacity .3s",
+          transform: kind === "power" ? "translate(-50%, -50%)" : "translate(-6px, -50%)",
+          fontSize: kind === "power" ? "clamp(0.95rem, 2.6vw, 1.35rem)" : "clamp(0.72rem, 1.8vw, 0.9rem)",
+          letterSpacing: kind === "power" ? "0.04em" : "0",
+          paddingLeft: kind === "power" ? "0" : "14px",
+          opacity: "0",
+        });
+        if (kind === "place") {
+          const dot = document.createElement("span");
+          Object.assign(dot.style, {
+            position: "absolute",
+            left: "0",
+            top: "50%",
+            width: "9px",
+            height: "9px",
+            marginTop: "-4.5px",
+            borderRadius: placeKind === "stele" ? "2px" : "50%",
+            background: placeKind === "battle" ? "#ff5a4a" : "#fff",
+            boxShadow: "0 0 0 2px rgba(10,20,30,.8)",
+          });
+          el.appendChild(dot);
+        }
+        el.appendChild(document.createTextNode(text));
+        labels.appendChild(el);
+        tags.set(key, el);
+      }
+      return el;
+    };
+    for (const place of data.places) tag(`place:${place.id}`, place.name, "place", place.kind);
+    for (const power of data.powers) tag(`power:${power.id}`, power.name, "power");
+
+    const placeLabels = (t: number) => {
+      if (!scene) return;
+      const step = data.steps[current];
+      const prev = data.steps[from];
+      const shown = new Map<string, { at: [number, number]; strength: number }>();
+      const add = (key: string, at: [number, number], strength: number) => {
+        const had = shown.get(key);
+        if (!had || had.strength < strength) shown.set(key, { at, strength });
+      };
+      const e = from === current ? 1 : Math.min(1, Math.max(0, (t - 0.5) * 2));
+      if (from !== current) {
+        for (const territory of prev.territories) add(`power:${territory.power}`, territory.label, 1 - e);
+        for (const id of prev.places) add(`place:${id}`, data.places.find((p) => p.id === id)!.at, 1 - e);
+      }
+      for (const territory of step.territories) add(`power:${territory.power}`, territory.label, e);
+      for (const id of step.places) add(`place:${id}`, data.places.find((p) => p.id === id)!.at, e);
+      for (const [key, el] of tags) {
+        const want = shown.get(key);
+        const p = want ? scene.project(want.at) : null;
+        if (!want || !p || want.strength <= 0.01) {
+          el.style.opacity = "0";
+          continue;
+        }
+        el.style.opacity = String(want.strength);
+        el.style.left = `${p.left}px`;
+        el.style.top = `${p.top}px`;
+      }
+    };
+
+    const draw = (now: number) => {
+      frame = 0;
+      if (!scene || !solid) return;
+      const t = from === current ? 1 : Math.min(1, (now - flightStart) / (calm ? 1 : FLIGHT_MS));
+      scene.view(from, current, t, offset);
+      placeLabels(t);
+      if (t < 1) frame = requestAnimationFrame(draw);
+      else from = current;
+    };
+    const redraw = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    const go = (index: number) => {
+      const next = Math.max(0, Math.min(data.steps.length - 1, index));
+      if (next === current) return;
+      from = current;
+      current = next;
+      flightStart = performance.now();
+      offset.turn = 0;
+      offset.tilt = 0;
+      chips.forEach((chip, i) => chip.setAttribute("aria-pressed", i === current ? "true" : "false"));
+      texts.forEach((el, i) => (el.hidden = i !== current));
+      layers.forEach((el, i) => el.setAttribute("visibility", i === current ? "visible" : "hidden"));
+      const step = data.steps[current];
+      badge.textContent = step.year === undefined ? "땅" : `${step.year}년`;
+      redraw();
+    };
+
+    const stopPlay = () => {
+      playing = false;
+      window.clearTimeout(playTimer);
+      playButton.setAttribute("aria-pressed", "false");
+      playButton.textContent = "처음부터 재생";
+    };
+    const tick = () => {
+      if (!playing) return;
+      if (current >= data.steps.length - 1) return stopPlay();
+      go(current + 1);
+      playTimer = window.setTimeout(tick, PLAY_HOLD_MS);
+    };
+    playButton.addEventListener("click", () => {
+      if (playing) return stopPlay();
+      playing = true;
+      playButton.setAttribute("aria-pressed", "true");
+      playButton.textContent = "멈춤";
+      if (current !== 0) go(0);
+      playTimer = window.setTimeout(tick, PLAY_HOLD_MS);
+    });
+    chips.forEach((chip, i) =>
+      chip.addEventListener("click", () => {
+        stopPlay();
+        go(i);
+      }),
+    );
+    root.querySelector("[data-hm-prev]")?.addEventListener("click", () => {
+      stopPlay();
+      go(current - 1);
+    });
+    root.querySelector("[data-hm-next]")?.addEventListener("click", () => {
+      stopPlay();
+      go(current + 1);
+    });
+
+    // Drag to turn and tilt the 3D view.
+    let drag: { x: number; y: number; turn: number; tilt: number } | null = null;
+    host.addEventListener("pointerdown", (event) => {
+      drag = { x: event.clientX, y: event.clientY, turn: offset.turn, tilt: offset.tilt };
+      host.setPointerCapture(event.pointerId);
+      if (hint) hint.hidden = true;
+    });
+    host.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      offset.turn = drag.turn - ((event.clientX - drag.x) / host.clientWidth) * 120;
+      offset.tilt = Math.max(-25, Math.min(30, drag.tilt + ((event.clientY - drag.y) / host.clientHeight) * 60));
+      redraw();
+    });
+    const endDrag = () => {
+      drag = null;
+    };
+    host.addEventListener("pointerup", endDrag);
+    host.addEventListener("pointercancel", endDrag);
+
+    const setSolid = (on: boolean) => {
+      solid = on && scene !== null;
+      host.hidden = !solid;
+      photo.hidden = solid;
+      flat.toggleAttribute("hidden", solid);
+      if (modeToggle) {
+        modeToggle.hidden = scene === null;
+        modeToggle.setAttribute("aria-pressed", solid ? "true" : "false");
+        modeToggle.textContent = solid ? "평면으로 보기" : "입체로 보기";
+      }
+      labels.hidden = !solid;
+      if (solid) {
+        scene?.resize();
+        from = current;
+        redraw();
+      }
+    };
+    modeToggle?.addEventListener("click", () => setSolid(!solid));
+
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          near.disconnect();
+          import("@/lib/history-map/scene")
+            .then((mod) => mod.createMapScene(host, data))
+            .then((made) => {
+              scene = made;
+              new ResizeObserver(() => {
+                if (solid) {
+                  made.resize();
+                  redraw();
+                }
+              }).observe(map);
+              setSolid(true);
+              if (hint) hint.hidden = false;
+            })
+            .catch(() => {
+              scene = null;
+            });
+        },
+        { rootMargin: "400px" },
+      );
+      near.observe(map);
+    }
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>("[data-history-map]").forEach(setup);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  document.addEventListener("astro:page-load", init);
+</script>
