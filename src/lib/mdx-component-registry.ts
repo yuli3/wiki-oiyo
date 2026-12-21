@@ -45,6 +45,7 @@ import WindChillSlider from "../components/mdx/WindChillSlider.astro";
 import AcademicCalendarBar from "../components/mdx/AcademicCalendarBar.astro";
 import OfficialVideo from "../components/mdx/OfficialVideo.astro";
 import CityTimelapse from "../components/mdx/CityTimelapse.astro";
+import HistoryMap3D from "../components/mdx/HistoryMap3D.astro";
 
 import {
   LectureTable,
@@ -223,6 +224,7 @@ const diagramComponents = {
   WindChillSlider,
   AcademicCalendarBar,
   CityTimelapse,
+  HistoryMap3D,
 };
 
 const chartsAndMathComponents = {
