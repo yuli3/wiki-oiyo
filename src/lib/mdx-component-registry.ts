@@ -46,6 +46,7 @@ import AcademicCalendarBar from "../components/mdx/AcademicCalendarBar.astro";
 import OfficialVideo from "../components/mdx/OfficialVideo.astro";
 import CityTimelapse from "../components/mdx/CityTimelapse.astro";
 import HistoryMap3D from "../components/mdx/HistoryMap3D.astro";
+import Neighborhood3D from "../components/mdx/Neighborhood3D.astro";
 
 import {
   LectureTable,
@@ -225,6 +226,7 @@ const diagramComponents = {
   AcademicCalendarBar,
   CityTimelapse,
   HistoryMap3D,
+  Neighborhood3D,
 };
 
 const chartsAndMathComponents = {
