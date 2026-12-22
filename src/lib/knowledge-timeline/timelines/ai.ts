@@ -42,7 +42,7 @@ export const aiTimeline: KnowledgeTimeline = {
       id: "dartmouth", year: 1956, title: "'인공지능'이라는 이름", kind: "release", status: "solved",
       who: "존 매카시, 마빈 민스키, 너새니얼 로체스터, 클로드 섀넌", where: "다트머스 대학 · 미국",
       summary: "1955년에 낸 여름 연구 제안서에서 처음 'artificial intelligence'라는 말을 썼고, 1956년 여름 모임으로 한 분야가 시작됐습니다.",
-      source: { title: "A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence (1955, 2006 재수록)", url: doi("10.1609/aimag.v27i4.1904"), venue: "AI Magazine" },
+      source: { title: "A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence (1955, 2006 재수록)", url: "https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/1904", venue: "AI Magazine" },
     },
     {
       id: "perceptron", year: 1958, title: "퍼셉트론", kind: "paper", status: "solved",
