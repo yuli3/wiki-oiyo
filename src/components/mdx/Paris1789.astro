@@ -1,0 +1,341 @@
+---
+/**
+ * Paris1789 — 1789년 파리 바스티유와 포부르 생탕투안을 3D로 되살려 그날의 시간 순서대로 넘겨 보고, 거리로 내려가 걸어 보는 장면.
+ * 사용: <Paris1789 />
+ *
+ * 길은 베르니케 측량 지도(1783~1791)를 벡터화한 공개 자료(scripts/paris-1789/bake.py → src/lib/paris-1789/verniquet.json),
+ * 집·사람·나무는 그 길을 따라 규칙으로 만든 재구성이다. 3D는 화면 가까이 오면 불러오고,
+ * WebGL이 없거나 불러오기 전에는 같은 길을 평면 약도로 보여 준다.
+ */
+import { CREDITS, PLACES, PLAN, STEPS } from "@/lib/paris-1789";
+import { FORTRESS } from "@/lib/paris-1789/logic";
+import type { XY } from "@/lib/paris-1789/types";
+
+const X0 = -800;
+const X1 = 1700;
+const Y0 = -1700;
+const Y1 = 520;
+const VW = 1000;
+const S = VW / (X1 - X0);
+const VH = Math.round((Y1 - Y0) * S);
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const at = ([x, y]: XY): [number, number] => [r1((x - X0) * S), r1((Y1 - y) * S)];
+const path = (pts: XY[], close = false) => pts.map((p, i) => `${i ? "L" : "M"}${at(p).join(" ")}`).join(" ") + (close ? " Z" : "");
+const streetPaths = PLAN.streets.map((s) => ({ d: path(s.pts), wide: s.kind === "main" || s.kind === "boulevard" || s.kind === "square" }));
+const a = (FORTRESS.turnDeg * Math.PI) / 180;
+const corner = (u: number, v: number): XY => [FORTRESS.at[0] + Math.sin(a) * u + Math.cos(a) * v, FORTRESS.at[1] + Math.cos(a) * u - Math.sin(a) * v];
+const fort = path([corner(-34, -18.5), corner(34, -18.5), corner(34, 18.5), corner(-34, 18.5)], true);
+const pins = PLACES.map((p) => ({ ...p, xy: at(p.at) }));
+---
+
+<section class="not-prose my-8 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6" data-paris-1789>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+    <div>
+      <div class="text-xs font-semibold text-muted-foreground">3D 복원 · 1789년 파리, 바스티유와 성 밖 동네</div>
+      <div class="text-2xl font-extrabold leading-tight tabular-nums text-foreground sm:text-3xl" data-p89-badge aria-live="polite">{STEPS[0].when}</div>
+    </div>
+  </div>
+
+  <div class="relative mt-3 aspect-square touch-none overflow-hidden rounded-lg bg-muted sm:aspect-video" data-p89-map>
+    <svg class="absolute inset-0 size-full" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="베르니케 측량 지도(1791)에서 가져온 바스티유 둘레의 길 약도" data-p89-flat>
+      <path d={path(PLAN.water, true)} class="fill-primary/30" />
+      <path d={path(PLAN.ditch, true)} class="fill-primary/30" />
+      <path d={path(PLAN.island, true)} class="fill-muted-foreground/30" />
+      {streetPaths.map((s) => <path d={s.d} fill="none" class="stroke-muted-foreground" stroke-width={s.wide ? 3 : 1.6} stroke-linecap="round" stroke-linejoin="round" />)}
+      <path d={fort} class="fill-foreground" />
+      {
+        pins.map((pin) => (
+          <g>
+            <circle cx={pin.xy[0]} cy={pin.xy[1]} r="5" class="fill-background stroke-foreground" stroke-width="2" />
+            <text x={pin.xy[0] + 8} y={pin.xy[1] + 5} class="fill-foreground stroke-background" font-size="16" font-weight="700" stroke-width="4" paint-order="stroke">
+              {pin.name}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+    <div class="absolute inset-0 size-full cursor-grab" data-p89-scene aria-hidden="true" hidden></div>
+    <div class="pointer-events-none absolute inset-0 size-full overflow-hidden" data-p89-labels aria-hidden="true" hidden></div>
+    <div class="absolute left-2 top-2 z-10 flex gap-1.5">
+      <button type="button" class="min-h-9 rounded-md border border-border bg-card/90 px-2.5 text-xs font-semibold text-foreground shadow-xs" data-p89-walk aria-pressed="false" hidden>
+        거리로 내려가기
+      </button>
+    </div>
+    <div class="absolute bottom-2 left-2 z-10 grid grid-cols-3 gap-1" data-p89-pad hidden>
+      <span></span>
+      <button type="button" class="size-11 rounded-md border border-border bg-card/90 text-base font-bold text-foreground shadow-xs" data-p89-move="forward" aria-label="앞으로">▲</button>
+      <span></span>
+      <button type="button" class="size-11 rounded-md border border-border bg-card/90 text-base font-bold text-foreground shadow-xs" data-p89-move="left" aria-label="왼쪽으로">◀</button>
+      <button type="button" class="size-11 rounded-md border border-border bg-card/90 text-base font-bold text-foreground shadow-xs" data-p89-move="back" aria-label="뒤로">▼</button>
+      <button type="button" class="size-11 rounded-md border border-border bg-card/90 text-base font-bold text-foreground shadow-xs" data-p89-move="right" aria-label="오른쪽으로">▶</button>
+    </div>
+    <p class="pointer-events-none absolute bottom-2 right-2 m-0 rounded-full bg-foreground/70 px-2 py-0.5 text-xs text-background" data-p89-hint hidden>끌어서 돌려 보기 · 휠로 가까이</p>
+  </div>
+
+  <div class="mt-3 flex items-center gap-2">
+    <button type="button" class="min-h-10 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold text-foreground" data-p89-prev aria-label="이전 장면">◀</button>
+    <ol class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="장면 고르기">
+      {
+        STEPS.map((step, i) => (
+          <li>
+            <button
+              type="button"
+              class="min-h-10 shrink-0 whitespace-nowrap rounded-md border border-border bg-background px-3 text-sm font-semibold tabular-nums text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              data-p89-chip={i}
+              aria-pressed={i === 0 ? "true" : "false"}
+              aria-label={`${i + 1}장면 ${step.when} ${step.title}`}
+            >
+              {step.chip}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <button type="button" class="min-h-10 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold text-foreground" data-p89-next aria-label="다음 장면">▶</button>
+  </div>
+
+  {
+    STEPS.map((step, i) => (
+      <div class="mt-4" data-p89-text={i} hidden={i !== 0}>
+        <h3 class="text-base font-bold text-foreground">
+          {i + 1}. {step.title}
+        </h3>
+        <p class="mt-1 text-sm leading-relaxed text-foreground">{step.text}</p>
+        <p class="mt-2 text-xs text-muted-foreground">
+          출처:{" "}
+          {step.sources.map((source, k) => (
+            <>
+              {k > 0 && " · "}
+              {source.url ? (
+                <a class="underline underline-offset-2" href={source.url} rel="noopener" target="_blank">
+                  {source.label}
+                </a>
+              ) : (
+                source.label
+              )}
+            </>
+          ))}
+        </p>
+      </div>
+    ))
+  }
+
+  <ul class="mt-4 space-y-0.5 border-t border-border pt-3 text-xs text-muted-foreground" aria-label="자료 출처">
+    {
+      CREDITS.map((credit) => (
+        <li>
+          {credit.url ? (
+            <a class="underline underline-offset-2" href={credit.url} rel="noopener" target="_blank">
+              {credit.label}
+            </a>
+          ) : (
+            credit.label
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import { PLACES, STEPS } from "@/lib/paris-1789";
+  import type { ParisScene } from "@/lib/paris-1789/scene";
+
+  function setup(root: HTMLElement) {
+    if (root.dataset.p89Ready) return;
+    root.dataset.p89Ready = "1";
+    const map = root.querySelector<HTMLElement>("[data-p89-map]")!;
+    const host = root.querySelector<HTMLElement>("[data-p89-scene]")!;
+    const labels = root.querySelector<HTMLElement>("[data-p89-labels]")!;
+    const flat = root.querySelector<SVGSVGElement>("[data-p89-flat]")!;
+    const badge = root.querySelector<HTMLElement>("[data-p89-badge]")!;
+    const walkButton = root.querySelector<HTMLButtonElement>("[data-p89-walk]")!;
+    const pad = root.querySelector<HTMLElement>("[data-p89-pad]")!;
+    const hint = root.querySelector<HTMLElement>("[data-p89-hint]");
+    const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-p89-chip]")];
+    const texts = [...root.querySelectorAll<HTMLElement>("[data-p89-text]")];
+
+    let current = 0;
+    let scene: ParisScene | null = null;
+    const nudge = { turn: 0, tilt: 0, zoom: 1 };
+
+    // Place names in the 3D view, styled here because the wiki lint keeps colours out of markup.
+    const tags = new Map<string, HTMLElement>();
+    for (const place of PLACES) {
+      const el = document.createElement("span");
+      Object.assign(el.style, {
+        position: "absolute",
+        whiteSpace: "nowrap",
+        color: "white",
+        fontWeight: "800",
+        fontSize: "clamp(0.72rem, 1.8vw, 0.92rem)",
+        textShadow: "0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.55)",
+        transform: "translate(-50%, -100%)",
+        transition: "opacity .3s",
+        opacity: "0",
+      });
+      el.textContent = place.name;
+      labels.appendChild(el);
+      tags.set(place.id, el);
+    }
+    const placeLabels = () => {
+      if (!scene) return;
+      const shown = new Set(scene.walking() ? [] : STEPS[current].places);
+      for (const place of PLACES) {
+        const el = tags.get(place.id)!;
+        const p = shown.has(place.id) ? scene.project(place.at, place.id === "bastille" ? 34 : 14) : null;
+        if (!p || p.left < 0 || p.top < 0 || p.left > host.clientWidth || p.top > host.clientHeight) {
+          el.style.opacity = "0";
+          continue;
+        }
+        el.style.opacity = "1";
+        el.style.left = `${p.left}px`;
+        el.style.top = `${p.top}px`;
+      }
+    };
+
+    const go = (index: number) => {
+      const next = Math.max(0, Math.min(STEPS.length - 1, index));
+      if (next === current) return;
+      current = next;
+      nudge.turn = 0;
+      nudge.tilt = 0;
+      nudge.zoom = 1;
+      chips.forEach((chip, i) => chip.setAttribute("aria-pressed", i === current ? "true" : "false"));
+      texts.forEach((el, i) => (el.hidden = i !== current));
+      badge.textContent = STEPS[current].when;
+      scene?.go(current);
+    };
+    chips.forEach((chip, i) => chip.addEventListener("click", () => go(i)));
+    root.querySelector("[data-p89-prev]")?.addEventListener("click", () => go(current - 1));
+    root.querySelector("[data-p89-next]")?.addEventListener("click", () => go(current + 1));
+
+    // Drag: orbit from above, or look around at street level.
+    let drag: { x: number; y: number; turn: number; tilt: number } | null = null;
+    host.addEventListener("pointerdown", (event) => {
+      drag = { x: event.clientX, y: event.clientY, turn: nudge.turn, tilt: nudge.tilt };
+      host.setPointerCapture(event.pointerId);
+      if (hint) hint.hidden = true;
+    });
+    host.addEventListener("pointermove", (event) => {
+      if (!drag || !scene) return;
+      if (scene.walking()) {
+        scene.look(-((event.clientX - drag.x) / host.clientWidth) * 120, ((event.clientY - drag.y) / host.clientHeight) * 60);
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        return;
+      }
+      nudge.turn = drag.turn - ((event.clientX - drag.x) / host.clientWidth) * 140;
+      nudge.tilt = Math.max(-25, Math.min(40, drag.tilt + ((event.clientY - drag.y) / host.clientHeight) * 60));
+      scene.nudge(nudge);
+    });
+    const endDrag = () => (drag = null);
+    host.addEventListener("pointerup", endDrag);
+    host.addEventListener("pointercancel", endDrag);
+    host.addEventListener(
+      "wheel",
+      (event) => {
+        if (!scene || scene.walking()) return;
+        event.preventDefault();
+        nudge.zoom *= Math.exp(event.deltaY * 0.0012);
+        nudge.zoom = Math.max(0.15, Math.min(3, nudge.zoom));
+        scene.nudge(nudge);
+      },
+      { passive: false },
+    );
+
+    // Walking: hold the pad buttons or the arrow / WASD keys.
+    const held = { forward: 0, side: 0 };
+    const keys = new Set<string>();
+    const fromKeys = () => {
+      held.forward = (keys.has("w") || keys.has("arrowup") ? 1 : 0) - (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
+      held.side = (keys.has("d") || keys.has("arrowright") ? 1 : 0) - (keys.has("a") || keys.has("arrowleft") ? 1 : 0);
+    };
+    const onKey = (down: boolean) => (event: KeyboardEvent) => {
+      if (!scene?.walking()) return;
+      const k = event.key.toLowerCase();
+      if (!["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) return;
+      event.preventDefault();
+      if (down) keys.add(k);
+      else keys.delete(k);
+      fromKeys();
+    };
+    window.addEventListener("keydown", onKey(true));
+    window.addEventListener("keyup", onKey(false));
+    const dirOf: Record<string, [number, number]> = { forward: [1, 0], back: [-1, 0], left: [0, -1], right: [0, 1] };
+    root.querySelectorAll<HTMLButtonElement>("[data-p89-move]").forEach((button) => {
+      const [f, s] = dirOf[button.dataset.p89Move ?? "forward"];
+      const start = (event: Event) => {
+        event.preventDefault();
+        held.forward = f;
+        held.side = s;
+      };
+      const stop = () => {
+        held.forward = 0;
+        held.side = 0;
+      };
+      button.addEventListener("pointerdown", start);
+      button.addEventListener("pointerup", stop);
+      button.addEventListener("pointerleave", stop);
+      button.addEventListener("pointercancel", stop);
+    });
+    let lastMove = performance.now();
+    const onFrame = () => {
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - lastMove) / 1000);
+      lastMove = now;
+      if (scene?.walking() && (held.forward || held.side)) scene.move({ forward: held.forward * dt * 1.2, side: held.side * dt * 1.2 });
+      placeLabels();
+    };
+
+    const setWalk = (on: boolean) => {
+      if (!scene) return;
+      scene.setWalk(on);
+      walkButton.setAttribute("aria-pressed", on ? "true" : "false");
+      walkButton.textContent = on ? "하늘로 올라가기" : "거리로 내려가기";
+      pad.hidden = !on;
+      if (hint) {
+        hint.textContent = on ? "끌어서 둘러보기 · 방향키/WASD로 걷기" : "끌어서 돌려 보기 · 휠로 가까이";
+        hint.hidden = false;
+      }
+    };
+    walkButton.addEventListener("click", () => setWalk(!scene?.walking()));
+
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          near.disconnect();
+          import("@/lib/paris-1789/scene")
+            .then((mod) => mod.createParisScene(host))
+            .then((made) => {
+              scene = made;
+              made.go(current, true);
+              made.onFrame(onFrame);
+              host.hidden = false;
+              labels.hidden = false;
+              flat.toggleAttribute("hidden", true);
+              walkButton.hidden = false;
+              if (hint) hint.hidden = false;
+              made.resize();
+              new ResizeObserver(() => made.resize()).observe(map);
+              // Pause the animation while the scene is off screen.
+              new IntersectionObserver((list) => made.setActive(list.some((e) => e.isIntersecting))).observe(map);
+            })
+            .catch(() => {
+              scene = null;
+            });
+        },
+        { rootMargin: "400px" },
+      );
+      near.observe(map);
+    }
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>("[data-paris-1789]").forEach(setup);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  document.addEventListener("astro:page-load", init);
+</script>
