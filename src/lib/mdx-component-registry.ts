@@ -48,7 +48,6 @@ import CityTimelapse from "../components/mdx/CityTimelapse.astro";
 import HistoryMap3D from "../components/mdx/HistoryMap3D.astro";
 import Paris1789 from "../components/mdx/Paris1789.astro";
 import Neighborhood3D from "../components/mdx/Neighborhood3D.astro";
-import KnowledgeTimeline from "../components/mdx/KnowledgeTimeline.astro";
 
 import {
   LectureTable,
@@ -230,7 +229,6 @@ const diagramComponents = {
   HistoryMap3D,
   Paris1789,
   Neighborhood3D,
-  KnowledgeTimeline,
 };
 
 const chartsAndMathComponents = {

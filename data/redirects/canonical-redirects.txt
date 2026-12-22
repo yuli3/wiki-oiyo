@@ -279,3 +279,5 @@
 /zh/meaning-of-zi-wei-dou-shu* https://oiyo.net/zh/zi-wei-dou-shu/ 301
 /en/adler-environment* https://oiyo.net/en/adler-environment/ 301
 /ko/adler-environment* https://oiyo.net/ko/adler-environment/ 301
+/ko/knowledge-timeline-ai* https://news.oiyo.net/ai/timeline/ 301
+/knowledge/timeline/ai.json https://news.oiyo.net/ai/timeline.json 301
