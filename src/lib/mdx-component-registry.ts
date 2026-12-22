@@ -47,6 +47,7 @@ import OfficialVideo from "../components/mdx/OfficialVideo.astro";
 import CityTimelapse from "../components/mdx/CityTimelapse.astro";
 import HistoryMap3D from "../components/mdx/HistoryMap3D.astro";
 import Paris1789 from "../components/mdx/Paris1789.astro";
+import Neighborhood3D from "../components/mdx/Neighborhood3D.astro";
 import KnowledgeTimeline from "../components/mdx/KnowledgeTimeline.astro";
 
 import {
@@ -228,6 +229,7 @@ const diagramComponents = {
   CityTimelapse,
   HistoryMap3D,
   Paris1789,
+  Neighborhood3D,
   KnowledgeTimeline,
 };
 
