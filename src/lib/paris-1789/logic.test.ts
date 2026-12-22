@@ -8,10 +8,14 @@ import {
   blendCamera,
   distToSegment,
   inFortressGround,
+  SQUARE_MID,
+  inSquare,
   insidePolygon,
   makeGround,
   makeHouses,
   makeTrees,
+  squareRailings,
+  squareTrees,
   sunAt,
   walkable,
 } from "./logic.ts";
@@ -90,4 +94,11 @@ test("camera blend ends where it should, and the July sun is up by day and down 
   assert.ok(sunAt(23)[2] <= 0);
   assert.ok(sunAt(8)[0] > 0, "morning sun in the east");
   assert.ok(sunAt(19)[0] < 0, "evening sun in the west");
+});
+
+test("the Place Royale stays an open garden, railed in, with a way through", () => {
+  assert.ok(!houses.some((h) => insidePolygon([h.x, h.y], inSquare(1))), "house on the lawns");
+  assert.ok(walkable(ground, SQUARE_MID));
+  assert.equal(squareRailings().length, 8);
+  for (const t of squareTrees()) assert.ok(insidePolygon([t.x, t.y], inSquare(0.86)), "tree outside the railing");
 });

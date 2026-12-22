@@ -141,6 +141,12 @@ const pins = PLACES.map((p) => ({ ...p, xy: at(p.at) }));
   import { PLACES, STEPS } from "@/lib/paris-1789";
   import type { ParisScene } from "@/lib/paris-1789/scene";
 
+  // No wheel or keys on a phone, and the walking pad takes the left of the picture there.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const HINTS = touch
+    ? { above: "끌어서 돌려 보기", street: "끌어서 둘러보기" }
+    : { above: "끌어서 돌려 보기 · 휠로 가까이", street: "끌어서 둘러보기 · 방향키/WASD로 걷기" };
+
   function setup(root: HTMLElement) {
     if (root.dataset.p89Ready) return;
     root.dataset.p89Ready = "1";
@@ -295,7 +301,7 @@ const pins = PLACES.map((p) => ({ ...p, xy: at(p.at) }));
       walkButton.textContent = on ? "하늘로 올라가기" : "거리로 내려가기";
       pad.hidden = !on;
       if (hint) {
-        hint.textContent = on ? "끌어서 둘러보기 · 방향키/WASD로 걷기" : "끌어서 돌려 보기 · 휠로 가까이";
+        hint.textContent = on ? HINTS.street : HINTS.above;
         hint.hidden = false;
       }
     };
@@ -306,6 +312,10 @@ const pins = PLACES.map((p) => ({ ...p, xy: at(p.at) }));
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return;
           near.disconnect();
+          if (hint) {
+            hint.textContent = "3D 장면을 불러오는 중 (약 3MB)";
+            hint.hidden = false;
+          }
           import("@/lib/paris-1789/scene")
             .then((mod) => mod.createParisScene(host))
             .then((made) => {
@@ -316,7 +326,7 @@ const pins = PLACES.map((p) => ({ ...p, xy: at(p.at) }));
               labels.hidden = false;
               flat.toggleAttribute("hidden", true);
               walkButton.hidden = false;
-              if (hint) hint.hidden = false;
+              if (hint) hint.textContent = HINTS.above;
               made.resize();
               new ResizeObserver(() => made.resize()).observe(map);
               // Pause the animation while the scene is off screen.
@@ -324,6 +334,7 @@ const pins = PLACES.map((p) => ({ ...p, xy: at(p.at) }));
             })
             .catch(() => {
               scene = null;
+              if (hint) hint.hidden = true;
             });
         },
         { rootMargin: "400px" },

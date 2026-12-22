@@ -61,6 +61,8 @@ export interface Step {
   crowdAt?: XY;
   /** Gun smoke over the fortress. */
   smoke: boolean;
+  /** The guns of the French Guards are drawn up before the gate. */
+  guns?: boolean;
   /** Share of the fortress still standing (1 = whole, 0 = razed). */
   fortress: number;
   places: string[];

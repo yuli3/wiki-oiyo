@@ -38,7 +38,7 @@ export const STEPS: Step[] = [
     smoke: false,
     fortress: 1,
     places: ["bastille", "faubourg", "rue-saint-antoine", "place-royale", "abbey", "seine"],
-    camera: { at: [300, -300], dist: 1500, tilt: 42, turn: 20 },
+    camera: { at: [-40, 0], dist: 560, tilt: 21, turn: 282 },
     sources: [VERNIQUET, { label: "루이세바스티앵 메르시에 『파리의 모습』(Tableau de Paris, 1781~1788)" }],
   },
   {
@@ -52,7 +52,7 @@ export const STEPS: Step[] = [
     smoke: false,
     fortress: 1,
     places: ["reveillon", "faubourg", "abbey"],
-    camera: { at: [1320, -285], dist: 330, tilt: 34, turn: 330 },
+    camera: { at: [1325, -275], dist: 190, tilt: 27, turn: 330 },
     sources: [{ label: "Réveillon riots (영어 위키백과)", url: "https://en.wikipedia.org/wiki/R%C3%A9veillon_riots" }, { label: "레베용의 해명서 『Exposé justificatif』(1789)" }],
   },
   {
@@ -65,7 +65,7 @@ export const STEPS: Step[] = [
     smoke: false,
     fortress: 1,
     places: ["bastille", "rue-saint-antoine", "faubourg"],
-    camera: { at: [-90, 10], dist: 330, tilt: 30, turn: 80 },
+    camera: { at: [-85, -25], dist: 270, tilt: 30, turn: 40 },
     sources: [WIKI_STORMING, ELECTORS],
   },
   {
@@ -78,7 +78,7 @@ export const STEPS: Step[] = [
     smoke: true,
     fortress: 1,
     places: ["bastille", "rue-saint-antoine"],
-    camera: { at: [-100, 0], dist: 200, tilt: 24, turn: 95 },
+    camera: { at: [-84, -52], dist: 175, tilt: 27, turn: 12 },
     sources: [WIKI_STORMING, FLUE],
   },
   {
@@ -89,9 +89,10 @@ export const STEPS: Step[] = [
     hour: 15.5,
     crowd: 1,
     smoke: true,
+    guns: true,
     fortress: 1,
     places: ["bastille", "rue-saint-antoine", "faubourg"],
-    camera: { at: [-90, -5], dist: 240, tilt: 28, turn: 50 },
+    camera: { at: [-80, -62], dist: 125, tilt: 21, turn: 28 },
     sources: [WIKI_STORMING, ELECTORS],
   },
   {
@@ -102,9 +103,10 @@ export const STEPS: Step[] = [
     hour: 17.5,
     crowd: 1,
     smoke: false,
+    guns: true,
     fortress: 1,
     places: ["bastille", "rue-saint-antoine"],
-    camera: { at: [-80, -8], dist: 170, tilt: 36, turn: 120 },
+    camera: { at: [-78, -45], dist: 190, tilt: 33, turn: 335 },
     sources: [WIKI_STORMING, WIKI_BASTILLE, { label: "바스티유 정복자 명단(1790)" }],
   },
   {
@@ -117,13 +119,14 @@ export const STEPS: Step[] = [
     smoke: false,
     fortress: 0.25,
     places: ["bastille", "arsenal", "place-royale"],
-    camera: { at: [-62, -8], dist: 420, tilt: 40, turn: 330 },
+    camera: { at: [-66, -14], dist: 215, tilt: 31, turn: 330 },
     sources: [WIKI_BASTILLE],
   },
 ];
 
 export const CREDITS: Source[] = [
   { label: "길: 베르니케 『파리 시가도』(1783~1791 측량), 벡터화 PeGazUs(Charly Bernard, LASTIG/IGN), Licence Ouverte 2.0", url: "https://github.com/charlybernard/pegazus-evaluation" },
-  { label: "집·사람·나무·센강 너비·루비에 섬·아르스날 해자는 기록을 바탕으로 다시 그린 재구성입니다(측량 자료 아님)." },
+  { label: "돌·회벽·기와·흙·풀 표면과 하늘 사진: Poly Haven, ambientCG (CC0). 창문·가게·사람은 직접 만들었습니다.", url: "https://polyhaven.com" },
+  { label: "집·사람·나무·센강 너비·루비에 섬·아르스날 해자·요새 바깥뜰·멀리 보이는 서쪽 파리는 기록을 바탕으로 다시 그린 재구성입니다(측량 자료 아님)." },
   { label: "요새 크기(68×37m, 탑 8개, 높이 24m)는 기록, 정확한 위치와 방향은 약도입니다." },
 ];
