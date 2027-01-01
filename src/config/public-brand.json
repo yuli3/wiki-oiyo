@@ -1,0 +1,45 @@
+{
+  "schema": "oiyo.public-brand/v1",
+  "updated": "2027-01-01",
+  "brand": "OIYO",
+  "public_creator": "OIYO",
+  "website": "https://oiyo.net",
+  "support_email": "support@oiyo.net",
+  "directory": "https://oiyo.net/{locale}/support/#channels",
+  "socials": [
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/channel/UCPce2JW_e3dJlsPinikQB8Q"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/oiyo_net/"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/oiyo_net"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/yuli3"
+    }
+  ],
+  "payments": {
+    "paypal": {
+      "current": "https://paypal.me/chosean",
+      "desired_handle": "oiyo-net",
+      "status": "rename_requires_provider_confirmation"
+    },
+    "kofi": {
+      "current": "https://ko-fi.com/tqqq3",
+      "desired_handle": "oiyo-net",
+      "status": "ownership_and_handle_pending"
+    }
+  },
+  "github": {
+    "current_login": "yuli3",
+    "desired_handle": "oiyo-net",
+    "status": "candidate_not_reserved"
+  },
+  "policy": "New handles are candidates, never published as owned destinations until verified. Public attribution is OIYO; legal identity and commit authors remain unchanged."
+}
