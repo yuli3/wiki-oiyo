@@ -1,0 +1,20 @@
+---
+// Generated from public-brand.json; update the Git contract, never unverified candidate handles.
+import brand from '../config/public-brand.json';
+const { locale = 'ko' } = Astro.props;
+const labels: Record<string, {all:string;contact:string;aria:string}> = {
+ ko:{all:'모든 채널',contact:'비즈니스·문의',aria:'OIYO 공식 채널·문의'},
+ en:{all:'All channels',contact:'Business & support',aria:'OIYO official channels and contact'},
+ ja:{all:'すべてのチャンネル',contact:'お問い合わせ',aria:'OIYO 公式チャンネル・お問い合わせ'},
+ zh:{all:'所有频道',contact:'业务与支持',aria:'OIYO 官方频道与联系'},
+ fr:{all:'Tous les canaux',contact:'Contact professionnel',aria:'Canaux officiels OIYO et contact'},
+ es:{all:'Todos los canales',contact:'Contacto y soporte',aria:'Canales oficiales OIYO y contacto'},
+};
+const copy=labels[locale] ?? labels.en;
+const language=locale in labels ? locale : 'en';
+---
+<nav data-oiyo-links aria-label={copy.aria}>
+ {brand.socials.map(item => <a href={item.url} target="_blank" rel="me noopener noreferrer">{item.label}</a>)}
+ <a href={brand.directory.replace('{locale}', language)}>{copy.all}</a>
+ <span>{copy.contact}: <a href={`mailto:${brand.support_email}`}>{brand.support_email}</a></span>
+</nav>

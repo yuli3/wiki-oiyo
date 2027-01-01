@@ -1,0 +1,35 @@
+/* Generated from oiyo-company-brain design/apple-design-tokens.json (3bb17799cb24480cb933da9b716b669ed23c6d021bda80698b66e98fbc86df43)
+   and design/public-brand.json (7dd6949a501af340c690cef2db5f4a58196e91c8fc19c4cde7faa24a11f38522). 2027-01-01 owner-approved first pass.
+   Scoped to site chrome: ad slots, article colors and game semantics stay independent. */
+[data-oiyo-chrome] {
+  --background: #FFFFFF; --foreground: #1D1D1F; --card: #FFFFFF;
+  --card-foreground: #1D1D1F; --primary: #0071E3; --primary-strong: #0068D1;
+  --primary-foreground: #FFFFFF; --muted: #F5F5F7; --muted-foreground: #6E6E73;
+  --accent: #F5F5F7; --accent-foreground: #1D1D1F; --accent-soft: #F5F5F7; --border: #D2D2D7; --ring: #0071E3;
+  --bg: #FFFFFF; --ink: #1D1D1F; --site: #0071E3;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --color-background: #FFFFFF; --color-foreground: #1D1D1F;
+  --color-primary: #0071E3; --color-primary-strong: #0068D1; --color-primary-foreground: #FFFFFF;
+  --color-accent: #F5F5F7; --color-accent-foreground: #1D1D1F; --color-ring: #0071E3;
+  --color-muted: #F5F5F7; --color-muted-foreground: #6E6E73;
+  --color-border: #D2D2D7; --color-site: #0071E3;
+  background: #FFFFFF; color: #1D1D1F;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+footer[data-oiyo-chrome] { background: #F5F5F7; }
+[data-oiyo-chrome] :is(h1,h2,h3) { font-family: inherit; }
+[data-oiyo-chrome] :is(a,button):focus-visible { outline: 3px solid #0071E3; outline-offset: 3px; }
+[data-oiyo-chrome] nav a { min-height: 44px; display: inline-flex; align-items: center; }
+[data-oiyo-chrome] nav a.group { display: block; padding-block: 10px; }
+[data-oiyo-links] { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; margin: 20px auto 0; padding: 16px; max-width: 1120px; border-top: 1px solid #D2D2D7; font-size: 13px; }
+[data-oiyo-links] a { min-height: 44px; display: inline-flex; align-items: center; color: #0071E3; text-underline-offset: 4px; overflow-wrap: anywhere; }
+[data-oiyo-links] a:hover { text-decoration: underline; }
+[data-oiyo-links] a:focus-visible { outline: 3px solid #0071E3; outline-offset: 3px; }
+[data-oiyo-links] span { color: #6E6E73; }
+[data-oiyo-directory] { scroll-margin-top: 100px; }
+[data-oiyo-directory] a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (prefers-reduced-motion: reduce) { [data-oiyo-chrome] * { scroll-behavior: auto; } }
+
+/* News/Show use accent for links, unlike Tailwind accent surfaces. */
+.site-header[data-oiyo-chrome],.site-footer[data-oiyo-chrome] { --accent: #0071E3; }
