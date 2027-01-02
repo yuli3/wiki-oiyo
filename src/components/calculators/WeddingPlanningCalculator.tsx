@@ -186,7 +186,7 @@ const WeddingPlanningCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
               {[
                 { label: t.totalAssets, value: fmt(result.totalAssets), color: 'text-pink-700' },
                 { label: t.totalCost, value: `-${fmt(result.totalCost)}`, color: 'text-red-600' },
-                { label: t.giftRevenue, value: `+${fmt(result.giftRevenue)}`, color: 'text-green-600' },
+                { label: t.giftRevenue, value: `+${fmt(result.giftRevenue)}`, color: 'text-primary' },
                 {
                   label: t.balance,
                   value: `${result.weddingBalance >= 0 ? '+' : '-'}${fmt(result.weddingBalance)}`,

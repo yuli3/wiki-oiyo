@@ -67,7 +67,7 @@ export const WACCCalculator: React.FC = () => {
     return (
         <Card className="p-6 bg-slate-900 border-slate-800 text-white shadow-xl mt-8">
             <div className="flex items-center gap-2 mb-6 border-b border-slate-800 pb-4">
-                <Landmark className="text-emerald-400" />
+                <Landmark className="text-on-dark-accent" />
                 <h3 className="text-xl font-bold font-heading">WACC (가중평균자본비용) 계산기</h3>
             </div>
 
@@ -97,8 +97,8 @@ export const WACCCalculator: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col justify-center items-center bg-emerald-500/5 rounded-2xl border border-emerald-500/20 p-6">
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">가중평균자본비용 (WACC)</span>
+                <div className="flex flex-col justify-center items-center bg-primary/5 rounded-2xl border border-primary/20 p-6">
+                    <span className="text-xs font-bold text-on-dark-accent uppercase tracking-widest mb-2">가중평균자본비용 (WACC)</span>
                     <div className="text-5xl font-black text-white font-mono">
                         {wacc.toFixed(2)}%
                     </div>

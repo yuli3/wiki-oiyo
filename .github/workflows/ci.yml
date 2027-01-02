@@ -55,6 +55,9 @@ jobs:
       - name: Verify generated category registry
         run: npm run check:category-registry
 
+      - name: OIYO theme audit
+        run: npm run audit:theme
+
       - name: Validate i18n keys
         run: npm run validate:i18n
 

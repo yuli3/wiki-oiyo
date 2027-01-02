@@ -304,7 +304,7 @@ const LifePlanningCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
                 </div>
                 <div className="bg-card rounded-2xl border border-rose-100 p-4 text-center">
                   <p className="text-xs text-muted-foreground font-bold mb-1">{t.monthlySaveLabel}</p>
-                  <p className="text-sm font-bold text-green-600">{fmt(eduResult.monthlySave)}{locale === 'ko' ? '원' : ''}</p>
+                  <p className="text-sm font-bold text-foreground">{fmt(eduResult.monthlySave)}{locale === 'ko' ? '원' : ''}</p>
                 </div>
               </div>
               <p className="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-xl p-3">{t.educationTip}</p>

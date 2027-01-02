@@ -31,7 +31,7 @@ export const TruthTableGenerator: React.FC = () => {
     return (
         <Card className="p-6 bg-slate-900 border-slate-800 text-white shadow-2xl mt-8">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-800 pb-4">
-                <Table className="text-emerald-400" />
+                <Table className="text-on-dark-accent" />
                 <h3 className="text-xl font-bold">인터랙티브 진리표 생성기</h3>
             </div>
 
@@ -40,7 +40,7 @@ export const TruthTableGenerator: React.FC = () => {
                     <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">연결사 선택</span>
                     <button 
                         onClick={() => setExpression("and")}
-                        className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${expression === "and" ? 'bg-emerald-500 text-foreground' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
+                        className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${expression === "and" ? 'bg-primary text-primary-foreground' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
                     >
                         그리고 (∧)
                     </button>

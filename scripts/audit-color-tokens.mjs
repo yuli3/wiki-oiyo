@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 색 토큰 감사 — 2026-09-02. SSOT: shared/tokens/oiyo-light.css
+// 색 토큰 감사 — 2026-09-02. 토큰 값의 원본: src/styles/oiyo-theme.css (2027-01-02부터)
 //
 // 두 가지를 본다.
 //
@@ -19,7 +19,7 @@
 // usage: node scripts/audit-color-tokens.mjs
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { join, basename, dirname } from "node:path";
+import { join, basename } from "node:path";
 
 // repo 이름 → 토큰 밖 색 사용 예산. 2026-09-02 실측.
 //
@@ -61,29 +61,6 @@ const PALETTE_BUDGET = {
   ai: 0,
 };
 
-// news 는 토큰 어휘가 다르다. shadcn 을 쓰지 않고 더 짧은 이름을 쓴다 —
-// `--ink` 가 foreground 이고 `--muted` 는 배경이 아니라 **흐린 글자색**이다.
-// 이름을 통일하는 것이 더 깨끗하지만 그건 news 전체를 건드리는 일이라,
-// 지금은 대응만 적어 둔다. 값이 갈라지는 것을 막는 것이 목적이므로 충분하다.
-const ALIAS = {
-  news: {
-    "--background": "--bg",
-    "--foreground": "--ink",
-    "--card": "--card",
-    "--muted-foreground": "--muted",
-    "--primary": "--accent",
-    "--accent": "--accent-soft",
-    "--border": "--border",
-  },
-};
-
-// 토큰이 사는 곳. news 는 global.css 가 없고 레이아웃에 인라인이다.
-const TOKEN_FILES = [
-  "src/styles/global.css",
-  "src/layouts/BaseLayout.astro",
-  "src/layouts/Layout.astro",
-];
-
 const TOKEN_CLASS = new RegExp(
   String.raw`\b(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline|decoration|shadow|accent|caret|placeholder)-` +
     String.raw`(?:background|foreground|card|card-foreground|popover|popover-foreground|primary|primary-foreground|` +
@@ -116,61 +93,9 @@ try {
 } catch { /* git 이 없거나 remote 가 없으면 디렉터리명을 쓴다 */ }
 const failures = [];
 
-// ── 원본 찾기 ───────────────────────────────────────────────────────────────
-// repo 안에서 돌 수도 있고(동기화된 사본) 루트에서 돌 수도 있다.
-// 위로 올라가며 찾는다. repo 가 루트 하네스 바로 아래 있다고 가정하면
-// **워크트리에서 깨진다** — `.worktrees/<name>/` 은 한 단계 더 깊다.
-let ssotPath = null;
-for (let dir = repoRoot, i = 0; i < 6; i++) {
-  const candidate = join(dir, "shared", "tokens", "oiyo-light.css");
-  if (existsSync(candidate)) { ssotPath = candidate; break; }
-  const parent = dirname(dir);
-  if (parent === dir) break;
-  dir = parent;
-}
-
-if (!ssotPath) {
-  console.log("색 토큰 감사 SKIP — shared/tokens/oiyo-light.css 를 찾지 못했다(루트 하네스 밖에서 도는 중).");
-  process.exit(0);
-}
-
-const ssot = new Map();
-for (const m of readFileSync(ssotPath, "utf8").matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)) {
-  ssot.set(m[1], m[2].trim());
-}
-
-// ── ① 토큰 값이 원본과 같은가 ───────────────────────────────────────────────
-const tokenFile = TOKEN_FILES.map((f) => join(repoRoot, f)).find((f) => existsSync(f));
-if (!tokenFile) {
-  failures.push(`토큰을 정의하는 파일을 찾지 못했다(${TOKEN_FILES.join(", ")}).`);
-} else {
-  const src = readFileSync(tokenFile, "utf8");
-  // 문자열이 아니라 **숫자로** 비교한다. `0.520` 과 `0.52` 는 같은 색인데
-  // 문자열로 재면 다르다 — 첫 실행에서 실제로 그것 때문에 실패했다.
-  const norm = (v) => {
-    const nums = v.match(/-?\d*\.?\d+/g);
-    if (!nums) return v.replace(/\s+/g, " ").trim();
-    const fn = v.replace(/-?\d*\.?\d+/g, "#").replace(/\s+/g, " ").trim();
-    return fn + "|" + nums.map((x) => Number(x).toFixed(4)).join(",");
-  };
-  const alias = ALIAS[repo] ?? null;
-  for (const [name, want] of ssot) {
-    // alias 를 쓰는 repo 는 대응표에 있는 토큰만 본다 — 이름이 겹쳐도 뜻이
-    // 다를 수 있어서(news 의 `--muted` 는 흐린 글자색이다) 이름만 보고
-    // 비교하면 안 된다.
-    const local = alias ? alias[name] : name;
-    if (!local) continue;
-    // 각 사이트가 정의하지 않는 토큰도 있다(news 는 --card-foreground 가 없다).
-    const found = src.match(new RegExp(String.raw`${local}\s*:\s*([^;}]+)`));
-    if (!found) continue;
-    if (norm(found[1]) !== norm(want)) {
-      failures.push(
-        `${local === name ? name : `${local}(← ${name})`} 이 원본과 다르다.\n      원본  ${want}\n      여기  ${found[1].trim()}\n` +
-          `      원본: shared/tokens/oiyo-light.css — 값을 바꾸려면 거기서 바꾸고 5개 사이트에 함께 반영한다.`,
-      );
-    }
-  }
-}
+// ── ① 토큰 값 ───────────────────────────────────────────────────────────────
+// 2027-01-02 세운: 모든 사이트가 같은 애플 디자인 + 남보라 강조색을 쓴다. 값은 src/styles/oiyo-theme.css
+// (company-brain 생성물) 하나이고, 옛 색이 남았는지는 scripts/audit-brand-theme.mjs 가 본다. 여기서는 예산만 본다.
 
 // ── ② 토큰 밖 하드코딩이 늘었는가 ──────────────────────────────────────────
 const budget = PALETTE_BUDGET[repo];
@@ -211,7 +136,7 @@ if (budget === undefined) {
   if (!failures.length) {
     const pct = tokenCount + paletteCount ? (tokenCount / (tokenCount + paletteCount)) * 100 : 100;
     console.log(
-      `색 토큰 감사 PASS — 원본과 일치, 토큰 밖 ${paletteCount.toLocaleString()}/${budget.toLocaleString()}개 ` +
+      `색 토큰 감사 PASS — 토큰 밖 ${paletteCount.toLocaleString()}/${budget.toLocaleString()}개 ` +
         `(토큰 비율 ${pct.toFixed(1)}%).`,
     );
   }

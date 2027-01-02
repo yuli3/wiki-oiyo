@@ -71,8 +71,8 @@ export const AttachmentTest: React.FC = () => {
         if (finalScores.secure >= 2) {
             title = "안정형 (Secure)";
             description = "친밀감을 즐기며 타인을 신뢰합니다. 갈등 상황에서도 감정을 잘 조절하며 건강한 관계를 맺습니다.";
-            icon = <Anchor className="w-12 h-12 text-emerald-500" />;
-            color = "bg-emerald-50 text-emerald-900 border-emerald-100";
+            icon = <Anchor className="w-12 h-12 text-primary" />;
+            color = "bg-card text-foreground border-border";
         } else if (finalScores.anxious > finalScores.avoidant) {
             title = "불안형 (Anxious)";
             description = "상대의 반응에 민감하며 버림받을지 모른다는 불안감을 자주 느낍니다. 더 많은 애정을 갈구하는 성향이 있습니다.";
@@ -377,7 +377,7 @@ export const MBTIQuickTest: React.FC<{ locale?: "ko" | "en" | "ja" }> = ({ local
     } as const;
 
     const iconByDimension: Record<string, React.ReactNode> = {
-        EI: <Compass className="text-emerald-500" />,
+        EI: <Compass className="text-primary" />,
         SN: <Layers className="text-indigo-500" />,
         TF: <Brain className="text-rose-500" />,
         JP: <Zap className="text-amber-500" />,
@@ -440,13 +440,13 @@ export const MBTIQuickTest: React.FC<{ locale?: "ko" | "en" | "ja" }> = ({ local
 
     return (
         <Card className="p-8 bg-card border-border shadow-2xl mt-8 min-h-[460px] flex flex-col justify-center overflow-hidden relative">
-            <div className="absolute -top-12 -right-10 w-40 h-40 rounded-full bg-emerald-100/50 blur-2xl" />
+            <div className="absolute -top-12 -right-10 w-40 h-40 rounded-full bg-muted/50 blur-2xl" />
             <div className="absolute -bottom-12 -left-10 w-40 h-40 rounded-full bg-indigo-100/50 blur-2xl" />
 
             {!result ? (
                 <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 relative z-10">
                     <div className="flex items-center gap-2 mb-4 justify-center">
-                        <Compass className="text-emerald-500" />
+                        <Compass className="text-primary" />
                         <h3 className="text-xl font-black text-foreground">{active.title}</h3>
                         <Sparkles className="text-amber-400 w-4 h-4" />
                     </div>
@@ -469,7 +469,7 @@ export const MBTIQuickTest: React.FC<{ locale?: "ko" | "en" | "ja" }> = ({ local
                             <button
                                 key={i}
                                 onClick={() => handleAnswer(questions[step].dimension, opt.value)}
-                                className="p-6 bg-card hover:bg-white border-2 border-slate-100 hover:border-emerald-400 rounded-2xl text-slate-700 font-bold transition-all text-lg shadow-sm hover:shadow-xl active:scale-95 text-left"
+                                className="p-6 bg-card hover:bg-white border-2 border-slate-100 hover:border-primary rounded-2xl text-slate-700 font-bold transition-all text-lg shadow-sm hover:shadow-xl active:scale-95 text-left"
                             >
                                 {opt.text}
                             </button>
@@ -479,14 +479,14 @@ export const MBTIQuickTest: React.FC<{ locale?: "ko" | "en" | "ja" }> = ({ local
             ) : (
                 <div className="text-center space-y-8 animate-in zoom-in duration-500 relative z-10 p-4">
                     <div className="flex justify-center mb-4">
-                        <div className="p-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 shadow-lg">
+                        <div className="p-6 rounded-full bg-card text-primary border border-border shadow-lg">
                             <Compass className="w-12 h-12" />
                         </div>
                     </div>
                     <div className="space-y-3">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{active.resultLabel}</span>
                         <h4 className="text-4xl font-black text-foreground tracking-tight">{result.type}</h4>
-                        <p className={`font-bold text-emerald-700 ${getHeadlineClass(result.headline)}`}>
+                        <p className={`font-bold text-foreground ${getHeadlineClass(result.headline)}`}>
                             {result.headline}
                         </p>
                     </div>
@@ -494,7 +494,7 @@ export const MBTIQuickTest: React.FC<{ locale?: "ko" | "en" | "ja" }> = ({ local
                     <div className="space-y-2 max-w-sm mx-auto text-left">
                         {result.traits.map((trait, i) => (
                             <div key={i} className="flex items-start gap-2 text-slate-600">
-                                <span className="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                <span className="mt-1 w-1.5 h-1.5 rounded-full bg-primary/60" />
                                 <p className="text-sm font-medium">{trait}</p>
                             </div>
                         ))}

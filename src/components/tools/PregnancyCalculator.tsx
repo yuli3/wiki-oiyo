@@ -49,9 +49,9 @@ const PregnancyCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = 'ko'
                         <p className="text-[10px] font-black text-rose-400 uppercase">{t.ovulation}</p>
                         <p className="font-black text-rose-800">{formatDate(ovulationDate)}</p>
                     </div>
-                    <div className="p-6 bg-emerald-50 border border-emerald-100 rounded-3xl text-center space-y-2">
-                        <p className="text-[10px] font-black text-emerald-400 uppercase">{t.fertility}</p>
-                        <p className="font-black text-emerald-800 text-xs">{formatDate(fertStart)} ~ {formatDate(fertEnd)}</p>
+                    <div className="p-6 bg-card border border-border rounded-3xl text-center space-y-2">
+                        <p className="text-[10px] font-black text-muted-foreground uppercase">{t.fertility}</p>
+                        <p className="font-black text-foreground text-xs">{formatDate(fertStart)} ~ {formatDate(fertEnd)}</p>
                     </div>
                     <div className="p-6 bg-stone-900 border border-stone-800 rounded-3xl text-center space-y-2">
                         <p className="text-[10px] font-black text-primary uppercase">{t.dueDate}</p>

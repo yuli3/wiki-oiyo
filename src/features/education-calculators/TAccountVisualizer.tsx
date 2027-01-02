@@ -161,18 +161,18 @@ interface EntryRowProps {
 }
 
 const EntryRow: React.FC<EntryRowProps> = ({ entry, onUpdate, onRemove, canRemove, locale }) => (
-  <div className="grid grid-cols-1 md:grid-cols-6 gap-2 items-center p-3 bg-card border border-green-100 rounded-xl">
+  <div className="grid grid-cols-1 md:grid-cols-6 gap-2 items-center p-3 bg-card border border-border rounded-xl">
     <input
       type="date"
       value={entry.date}
       onChange={(e) => onUpdate('date', e.target.value)}
-      className="border border-green-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-green-400"
+      className="border border-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
       aria-label={locale === 'ko' ? '날짜' : 'Date'}
     />
     <select
       value={entry.debitAccount}
       onChange={(e) => onUpdate('debitAccount', e.target.value)}
-      className="border border-green-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-green-400"
+      className="border border-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
       aria-label={locale === 'ko' ? '차변 계정' : 'Debit account'}
     >
       <option value="">{locale === 'ko' ? '차변 계정' : 'Debit Acct'}</option>
@@ -183,7 +183,7 @@ const EntryRow: React.FC<EntryRowProps> = ({ entry, onUpdate, onRemove, canRemov
       value={entry.debitAmount}
       onChange={(e) => onUpdate('debitAmount', e.target.value)}
       placeholder={locale === 'ko' ? '차변 금액' : 'Dr Amount'}
-      className="border border-green-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-green-400"
+      className="border border-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
       aria-label={locale === 'ko' ? '차변 금액' : 'Debit amount'}
     />
     <select
@@ -245,11 +245,11 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
   ];
 
   return (
-    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-green-50 to-green-50 border border-green-200 rounded-3xl shadow-xl">
-      <h3 className="text-xl font-bold text-green-900 mb-2">
+    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-card to-card border border-border rounded-3xl shadow-xl">
+      <h3 className="text-xl font-bold text-foreground mb-2">
         {locale === 'ko' ? 'T계정 시각화기' : 'T-Account Visualizer'}
       </h3>
-      <p className="text-sm text-green-600 mb-6">
+      <p className="text-sm text-muted-foreground mb-6">
         {locale === 'ko'
           ? '분개를 입력하면 T계정과 잔액시산표를 자동 생성합니다.'
           : 'Enter journal entries to auto-generate T-accounts and trial balance.'}
@@ -265,8 +265,8 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
             onClick={() => dispatch({ type: 'SET_TAB', tab: tab.key })}
             className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-colors border ${
               state.activeTab === tab.key
-                ? 'bg-green-600 text-white border-green-600'
-                : 'bg-card text-green-700 border-green-200 hover:bg-green-50'
+                ? 'bg-primary text-white border-primary'
+                : 'bg-card text-primary border-border hover:bg-muted'
             }`}
           >
             {locale === 'ko' ? tab.ko : tab.en}
@@ -306,7 +306,7 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
           {state.entries.length < 10 && (
             <button
               onClick={() => dispatch({ type: 'ADD_ENTRY' })}
-              className="w-full py-2.5 border-2 border-dashed border-green-300 text-green-600 font-bold rounded-xl hover:border-green-400 hover:bg-green-50 transition-colors text-sm"
+              className="w-full py-2.5 border-2 border-dashed border-border text-primary font-bold rounded-xl hover:border-primary hover:bg-muted transition-colors text-sm"
               aria-label={locale === 'ko' ? '행 추가' : 'Add row'}
             >
               + {locale === 'ko' ? '행 추가' : 'Add Row'}
@@ -359,7 +359,7 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
                           acc.debits.map((d, i) => (
                             <div key={i} className="flex justify-between text-xs py-0.5">
                               <span className="text-slate-400">{d.date.slice(5)}</span>
-                              <span className="font-bold text-green-700">{d.amount.toLocaleString()}</span>
+                              <span className="font-bold text-primary">{d.amount.toLocaleString()}</span>
                             </div>
                           ))
                         )}
@@ -405,14 +405,14 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
               {locale === 'ko' ? '분개를 입력하면 잔액시산표가 표시됩니다.' : 'Enter journal entries to see the trial balance.'}
             </p>
           ) : (
-            <div className="bg-card border border-green-200 rounded-2xl overflow-hidden">
+            <div className="bg-card border border-border rounded-2xl overflow-hidden">
               <table className="w-full text-sm" aria-label={locale === 'ko' ? '잔액시산표' : 'Trial Balance'}>
                 <thead>
-                  <tr className="bg-green-50">
-                    <th className="text-left px-4 py-3 text-xs font-bold text-green-700">
+                  <tr className="bg-card">
+                    <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground">
                       {locale === 'ko' ? '계정과목' : 'Account'}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-bold text-green-700">
+                    <th className="text-right px-4 py-3 text-xs font-bold text-muted-foreground">
                       {locale === 'ko' ? '차변' : 'Debit'}
                     </th>
                     <th className="text-right px-4 py-3 text-xs font-bold text-red-700">
@@ -424,7 +424,7 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
                   {tAccounts.map((acc, idx) => (
                     <tr key={acc.account} className={idx % 2 === 0 ? 'bg-card' : 'bg-card'}>
                       <td className="px-4 py-2 text-slate-700">{acc.account}</td>
-                      <td className="px-4 py-2 text-right font-bold text-green-700">
+                      <td className="px-4 py-2 text-right font-bold text-foreground">
                         {acc.debitTotal > 0 ? acc.debitTotal.toLocaleString() : '—'}
                       </td>
                       <td className="px-4 py-2 text-right font-bold text-red-700">
@@ -434,11 +434,11 @@ export const TAccountVisualizer: React.FC<TAccountVisualizerProps> = ({ locale =
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-green-100 border-t-2 border-green-300">
-                    <td className="px-4 py-3 font-bold text-green-800">
+                  <tr className="bg-muted border-t-2 border-border">
+                    <td className="px-4 py-3 font-bold text-foreground">
                       {locale === 'ko' ? '합계' : 'Total'}
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-green-800">
+                    <td className="px-4 py-3 text-right font-bold text-foreground">
                       {tAccounts.reduce((s, a) => s + a.debitTotal, 0).toLocaleString()}
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-red-800">

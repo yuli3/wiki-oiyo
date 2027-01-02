@@ -77,13 +77,13 @@ export default function SavingsCalculator() {
       <div className="mb-4 flex gap-3">
         <button
           onClick={() => setMode('target')}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${mode === 'target' ? 'bg-green-600 text-white' : 'border border-gray-300 text-gray-600 hover:bg-card'}`}
+          className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${mode === 'target' ? 'bg-primary text-white' : 'border border-gray-300 text-gray-600 hover:bg-card'}`}
         >
           목표 금액 달성
         </button>
         <button
           onClick={() => setMode('monthly')}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${mode === 'monthly' ? 'bg-green-600 text-white' : 'border border-gray-300 text-gray-600 hover:bg-card'}`}
+          className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${mode === 'monthly' ? 'bg-primary text-white' : 'border border-gray-300 text-gray-600 hover:bg-card'}`}
         >
           월 저축액 기반
         </button>
@@ -118,24 +118,24 @@ export default function SavingsCalculator() {
       </div>
 
       <button onClick={calculate}
-        className="mt-5 w-full rounded-xl bg-green-600 py-3 text-sm font-semibold text-white transition hover:bg-green-700">
+        className="mt-5 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-strong">
         계산하기
       </button>
 
       {result && (
         <div className="mt-6 space-y-4">
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl bg-green-50 p-4">
+            <div className="rounded-xl bg-card p-4">
               <p className="text-xs text-muted-foreground">{result.label}</p>
-              <p className="text-base font-bold text-green-600">{formatKRW(result.main)}원</p>
+              <p className="text-base font-bold text-foreground">{formatKRW(result.main)}원</p>
             </div>
-            <div className="rounded-xl bg-green-50 p-4">
+            <div className="rounded-xl bg-card p-4">
               <p className="text-xs text-muted-foreground">총 납입 원금</p>
-              <p className="text-base font-bold text-green-600">{formatKRW(result.totalPrincipal)}원</p>
+              <p className="text-base font-bold text-foreground">{formatKRW(result.totalPrincipal)}원</p>
             </div>
-            <div className="rounded-xl bg-green-50 p-4">
+            <div className="rounded-xl bg-card p-4">
               <p className="text-xs text-muted-foreground">이자 수익</p>
-              <p className="text-base font-bold text-green-600">{formatKRW(Math.abs(result.totalInterest))}원</p>
+              <p className="text-base font-bold text-foreground">{formatKRW(Math.abs(result.totalInterest))}원</p>
             </div>
           </div>
 
@@ -152,9 +152,9 @@ export default function SavingsCalculator() {
                 {result.rows.map((row) => (
                   <tr key={row.year} className="border-t border-gray-100">
                     <td className="px-3 py-2 font-medium text-gray-700">{row.year}년</td>
-                    <td className="px-3 py-2 text-green-600">{formatKRW(row.principal)}</td>
-                    <td className="px-3 py-2 text-green-600">{formatKRW(row.interest)}</td>
-                    <td className="px-3 py-2 font-semibold text-green-600">{formatKRW(row.balance)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{formatKRW(row.principal)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{formatKRW(row.interest)}</td>
+                    <td className="px-3 py-2 font-semibold text-foreground">{formatKRW(row.balance)}</td>
                   </tr>
                 ))}
               </tbody>

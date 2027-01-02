@@ -67,13 +67,13 @@ export const SWOTBuilder: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4">
                 {/* S */}
-                <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 min-h-[150px]">
-                    <div className="flex items-center gap-2 mb-3 text-emerald-700 font-bold text-sm">
+                <div className="p-4 bg-card rounded-2xl border border-border min-h-[150px]">
+                    <div className="flex items-center gap-2 mb-3 text-primary font-bold text-sm">
                         <Zap size={16} /> 강점 (Strengths)
                     </div>
                     <ul className="space-y-1">
                         {swot.S.map((item, i) => (
-                            <li key={i} className="text-xs text-emerald-800 flex justify-between items-center bg-white/50 p-2 rounded-md group">
+                            <li key={i} className="text-xs text-foreground flex justify-between items-center bg-white/50 p-2 rounded-md group">
                                 {item}
                                 <button onClick={() => removeItem('S', i)} className="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-600">×</button>
                             </li>

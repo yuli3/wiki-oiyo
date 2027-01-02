@@ -1,0 +1,17 @@
+/* Generated from oiyo-company-brain design/apple-design-tokens.json (9cace2f8db6a4c12fd25afd9457d7a08935bb81a64784dad8ebad5eb5b13f952).
+   Do not edit here: change the token file, then run scripts/sync-public-brand-assets.mjs --apply.
+   Every OIYO site maps its own names (--primary, --accent, --muted ...) to these. */
+:root {
+  --oiyo-bg: #FFFFFF;
+  --oiyo-surface: #F5F5F7;
+  --oiyo-surface-strong: #E8E8ED;
+  --oiyo-ink: #1D1D1F;
+  --oiyo-muted: #66666B;
+  --oiyo-border: #D2D2D7;
+  --oiyo-accent: #5243D2;
+  --oiyo-accent-strong: #4134B0;
+  --oiyo-accent-soft: #EEECFB;
+  --oiyo-accent-on-dark: #9BA0FF;
+  --oiyo-on-accent: #FFFFFF;
+  --oiyo-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', system-ui, sans-serif;
+}

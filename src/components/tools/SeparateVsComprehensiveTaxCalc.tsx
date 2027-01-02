@@ -243,10 +243,10 @@ const SeparateVsComprehensiveTaxCalc: React.FC<{ locale?: Locale }> = ({ locale 
 
       {/* Results grid */}
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className="p-4 rounded-2xl bg-green-50 border border-green-200">
-          <p className="text-[9px] font-black uppercase tracking-widest text-green-500 mb-1">{t.separateTax}</p>
-          <p className="text-2xl font-black text-green-600 tabular-nums">{fmt(result.separateTax)}</p>
-          <p className="text-[10px] text-green-400">{t.separateRate} · {t.won}</p>
+        <div className="p-4 rounded-2xl bg-card border border-border">
+          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-1">{t.separateTax}</p>
+          <p className="text-2xl font-black text-primary tabular-nums">{fmt(result.separateTax)}</p>
+          <p className="text-[10px] text-muted-foreground">{t.separateRate} · {t.won}</p>
         </div>
         <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200">
           <p className="text-[9px] font-black uppercase tracking-widest text-orange-500 mb-1">{t.comprehensiveTax}</p>

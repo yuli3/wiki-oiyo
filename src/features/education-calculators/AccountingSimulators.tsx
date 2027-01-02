@@ -55,8 +55,8 @@ export const VarianceAnalysis: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="space-y-4 p-4 bg-emerald-50/30 rounded-xl border border-emerald-100">
-                    <span className="text-xs font-bold text-emerald-600 uppercase">표준 데이터 (Standard)</span>
+                <div className="space-y-4 p-4 bg-card/30 rounded-xl border border-border">
+                    <span className="text-xs font-bold text-primary uppercase">표준 데이터 (Standard)</span>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-[10px] text-muted-foreground block mb-1">표준 허용량 (SQ)</label>

@@ -77,9 +77,9 @@ export const CVPGame: React.FC = () => {
                     <div>
                         <div className="flex justify-between text-xs font-bold text-muted-foreground mb-2 uppercase tracking-widest">
                             <span>예상 판매량 (Q)</span>
-                            <span className="text-emerald-600">{sales} 개</span>
+                            <span className="text-primary">{sales} 개</span>
                         </div>
-                        <input type="range" min="100" max="2000" step="50" value={sales} onChange={e => setSales(Number(e.target.value))} className="w-full accent-emerald-600"/>
+                        <input type="range" min="100" max="2000" step="50" value={sales} onChange={e => setSales(Number(e.target.value))} className="w-full accent-primary"/>
                     </div>
                 </div>
 

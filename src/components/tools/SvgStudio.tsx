@@ -46,7 +46,7 @@ const SvgStudio: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = 'ko' }) => {
                             value={code} 
                             onChange={(e) => setCode(e.target.value)}
                             spellCheck={false}
-                            className="w-full h-80 bg-stone-900 text-emerald-400 font-mono text-xs p-6 rounded-3xl border-4 border-stone-800 focus:ring-4 focus:ring-emerald-500/20 outline-none shadow-inner"
+                            className="w-full h-80 bg-stone-900 text-on-dark-accent font-mono text-xs p-6 rounded-3xl border-4 border-stone-800 focus:ring-4 focus:ring-primary/20 outline-none shadow-inner"
                         />
                     </div>
 

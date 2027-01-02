@@ -98,7 +98,7 @@ export const DeveloperUnitConverter: React.FC = () => {
                             </div>
                         </div>
                         <div className="bg-slate-950 p-4 rounded-xl flex items-center justify-between border border-white/5 group">
-                            <div className="text-xl font-black text-emerald-400 font-mono">
+                            <div className="text-xl font-black text-on-dark-accent font-mono">
                                 {hexToRgb(hex)}
                             </div>
                             <button onClick={() => copyToClipboard(hexToRgb(hex))} className="p-2 hover:bg-slate-800 rounded-lg opacity-0 group-hover:opacity-100 transition-all">

@@ -48,7 +48,7 @@ export const CompAdvantageCalculator: React.FC = () => {
                 </div>
 
                 <div className="space-y-4 p-4 bg-card rounded-xl border border-slate-100">
-                    <div className="font-bold text-emerald-600 flex items-center gap-2 mb-2">
+                    <div className="font-bold text-primary flex items-center gap-2 mb-2">
                         <Globe size={16}/> B국 (Country B)
                     </div>
                     <div>
@@ -72,7 +72,7 @@ export const CompAdvantageCalculator: React.FC = () => {
                         </div>
                         <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
                             <span>B국의 X재 기회비용</span>
-                            <span className="font-mono text-emerald-400">{costBX.toFixed(2)} Y</span>
+                            <span className="font-mono text-on-dark-accent">{costBX.toFixed(2)} Y</span>
                         </div>
                         <div className={`p-3 rounded-lg flex items-center gap-3 ${advX === 'A' ? 'bg-indigo-500/20 border border-indigo-500/30' : 'bg-emerald-500/20 border border-emerald-500/30'}`}>
                             <ArrowRight size={14}/>
@@ -87,7 +87,7 @@ export const CompAdvantageCalculator: React.FC = () => {
                         </div>
                         <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
                             <span>B국 Y재 기회비용</span>
-                            <span className="font-mono text-emerald-400">{costBY.toFixed(2)} X</span>
+                            <span className="font-mono text-on-dark-accent">{costBY.toFixed(2)} X</span>
                         </div>
                         <div className={`p-3 rounded-lg flex items-center gap-3 ${advY === 'A' ? 'bg-indigo-500/20 border border-indigo-500/30' : 'bg-emerald-500/20 border border-emerald-500/30'}`}>
                             <ArrowRight size={14}/>

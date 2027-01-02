@@ -63,14 +63,14 @@ const OverseasStockSaverCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
       ? 'bg-red-50 border-red-300'
       : result.strategy === 'COST_UP'
       ? 'bg-green-50 border-green-300'
-      : 'bg-green-50 border-green-300';
+      : 'bg-card border-border';
 
   const strategyText =
     result.strategy === 'HARVEST_LOSS'
       ? 'text-red-700'
       : result.strategy === 'COST_UP'
       ? 'text-green-700'
-      : 'text-green-700';
+      : 'text-primary';
 
   return (
     <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-slate-50 to-gray-100 border border-border rounded-3xl shadow-xl">
@@ -152,7 +152,7 @@ const OverseasStockSaverCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
               )}
 
               {result.strategy === 'COST_UP' && (
-                <p className="text-sm text-green-700">
+                <p className="text-sm text-muted-foreground">
                   {ko
                     ? `비과세 한도 ${fmt(result.deductionLimit)} 중 ${fmt(result.deductionLimit - result.deductionUsed)} 여유가 있습니다. 이익 종목을 매도해 기준가를 높이세요.`
                     : `You have ${fmt(result.deductionLimit - result.deductionUsed)} of tax-free room left. Consider selling gaining positions to reset cost basis.`}
@@ -160,7 +160,7 @@ const OverseasStockSaverCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
               )}
 
               {result.strategy === 'NONE' && (
-                <p className="text-sm text-green-700">
+                <p className="text-sm text-muted-foreground">
                   {ko ? '현재 실현 수익이 기본공제 한도와 거의 일치합니다.' : 'Your realized gain is right at the deduction limit.'}
                 </p>
               )}
@@ -183,10 +183,10 @@ const OverseasStockSaverCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
                   </div>
                   <div className="flex-1 space-y-1 text-center">
                     <div
-                      className="bg-green-400 rounded-t-md mx-auto"
+                      className="bg-primary/60 rounded-t-md mx-auto"
                       style={{ height: `${Math.max(4, 60 - (result.taxSaving / result.currentTax) * 60)}px`, width: '100%' }}
                     />
-                    <p className="text-xs text-green-600 font-bold">{ko ? '후' : 'After'}</p>
+                    <p className="text-xs text-muted-foreground font-bold">{ko ? '후' : 'After'}</p>
                     <p className="text-xs font-semibold">{fmt(Math.max(0, result.currentTax - result.taxSaving))}</p>
                   </div>
                 </div>
