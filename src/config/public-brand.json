@@ -1,6 +1,6 @@
 {
   "schema": "oiyo.public-brand/v1",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "brand": "OIYO",
   "public_creator": "OIYO",
   "website": "https://oiyo.net",
@@ -21,25 +21,26 @@
     },
     {
       "label": "GitHub",
-      "url": "https://github.com/yuli3"
+      "url": "https://github.com/oiyo-net"
     }
   ],
   "payments": {
     "paypal": {
       "current": "https://paypal.me/chosean",
-      "desired_handle": "oiyo-net",
-      "status": "rename_requires_provider_confirmation"
+      "desired_handle": null,
+      "status": "retain_existing_rename_abandoned"
     },
     "kofi": {
-      "current": "https://ko-fi.com/tqqq3",
-      "desired_handle": "oiyo-net",
-      "status": "ownership_and_handle_pending"
+      "current": "https://ko-fi.com/oiyo",
+      "desired_handle": "oiyo",
+      "status": "owner_confirmed"
     }
   },
   "github": {
-    "current_login": "yuli3",
+    "current_login": "oiyo-net",
     "desired_handle": "oiyo-net",
-    "status": "candidate_not_reserved"
+    "status": "authenticated_owner_confirmed",
+    "account_id": 58126854
   },
-  "policy": "New handles are candidates, never published as owned destinations until verified. Public attribution is OIYO; legal identity and commit authors remain unchanged."
+  "policy": "Public attribution is OIYO; legal identity and commit authors remain unchanged. GitHub owner confirmed by authenticated account ID; Ko-fi URL confirmed by owner. PayPal retains its current URL and has no rename task."
 }
