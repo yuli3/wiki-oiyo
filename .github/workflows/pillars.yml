@@ -1,0 +1,15 @@
+name: Pillar Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pillars:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check AGENTS/PRODUCT/DESIGN/SECURITY pillars
+        run: |
+          for f in AGENTS.md PRODUCT.md DESIGN.md SECURITY.md; do
+            test -s "$f" || { echo "Missing or empty $f"; exit 1; }
+          done
+          echo "All pillars present."
