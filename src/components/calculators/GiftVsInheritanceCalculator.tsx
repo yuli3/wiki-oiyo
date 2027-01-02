@@ -196,9 +196,9 @@ const GiftVsInheritanceCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ local
 
               {/* Inheritance card */}
               <div className={`rounded-xl p-4 border-2 space-y-2 ${
-                result.betterOption === 'inherit' ? 'border-green-400 bg-green-50' : 'border-border bg-card'
+                result.betterOption === 'inherit' ? 'border-primary bg-card' : 'border-border bg-card'
               }`}>
-                <h4 className="text-sm font-black text-green-700 uppercase tracking-wide">
+                <h4 className="text-sm font-black text-foreground uppercase tracking-wide">
                   {ko ? '나중에 상속' : 'Inherit Later'}
                 </h4>
                 <div className="text-xs text-muted-foreground space-y-1">
@@ -208,7 +208,7 @@ const GiftVsInheritanceCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ local
                   </div>
                   <div className="flex justify-between border-t pt-1">
                     <span>{ko ? '세후 수령액' : 'Net Received'}</span>
-                    <span className="font-black text-green-800">{fmt(result.netInherited)}</span>
+                    <span className="font-black text-foreground">{fmt(result.netInherited)}</span>
                   </div>
                 </div>
               </div>

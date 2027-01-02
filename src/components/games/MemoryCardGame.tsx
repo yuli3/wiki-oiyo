@@ -246,9 +246,9 @@ const MemoryCardGame: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = 'ko' }) =
 
           {/* Win message */}
           {state.status === 'won' && (
-            <div className="mb-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center" role="status" aria-live="assertive">
-              <p className="text-lg font-black text-emerald-700">{t.won}</p>
-              <p className="text-sm text-emerald-600">
+            <div className="mb-4 p-4 rounded-2xl bg-card border-2 border-border text-center" role="status" aria-live="assertive">
+              <p className="text-lg font-black text-foreground">{t.won}</p>
+              <p className="text-sm text-muted-foreground">
                 {formatTime(state.elapsedMs)} — {state.flips} {locale === 'ko' ? '번' : 'flips'}
               </p>
               <button
@@ -276,7 +276,7 @@ const MemoryCardGame: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = 'ko' }) =
                 className={[
                   'aspect-square rounded-xl border-2 flex items-center justify-center text-2xl transition-all duration-200',
                   card.isMatched
-                    ? 'bg-emerald-50 border-emerald-300 scale-95'
+                    ? 'bg-card border-border scale-95'
                     : card.isFlipped
                     ? 'bg-card border-primary shadow-sm scale-105'
                     : 'bg-primary/10 border-primary/30 hover:bg-primary/20 hover:border-primary cursor-pointer active:scale-95',

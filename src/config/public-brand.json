@@ -27,7 +27,7 @@
   "payments": {
     "paypal": {
       "current": "https://paypal.me/chosean",
-      "desired_handle": "oiyo-net",
+      "desired_handle": "oiyonet",
       "status": "rename_requires_provider_confirmation"
     },
     "kofi": {

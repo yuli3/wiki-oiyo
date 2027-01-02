@@ -164,7 +164,7 @@ export default function DividendCalculator() {
 
       <button
         onClick={calculate}
-        className="mt-5 w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        className="mt-5 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-strong"
       >
         계산하기
       </button>
@@ -172,9 +172,9 @@ export default function DividendCalculator() {
       {result && last && first && (
         <div className="mt-6 space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-emerald-50 p-4 text-center">
+            <div className="rounded-xl bg-card p-4 text-center">
               <p className="text-xs text-muted-foreground">최종 포트폴리오 가치</p>
-              <p className="text-base font-bold text-emerald-600">{formatKRW(last.portfolioValue)}원</p>
+              <p className="text-base font-bold text-foreground">{formatKRW(last.portfolioValue)}원</p>
             </div>
             <div className="rounded-xl bg-blue-50 p-4 text-center">
               <p className="text-xs text-muted-foreground">연간 배당 ({years}년차)</p>
@@ -208,7 +208,7 @@ export default function DividendCalculator() {
                     <td className="px-3 py-2 text-gray-600">{row.shares.toFixed(1)}주</td>
                     <td className="px-3 py-2 text-gray-600">{formatKRW(row.annualDividend)}</td>
                     <td className="px-3 py-2 text-red-500">{formatKRW(row.tax)}</td>
-                    <td className="px-3 py-2 text-emerald-600">{formatKRW(row.netDividend)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{formatKRW(row.netDividend)}</td>
                     <td className="px-3 py-2 font-semibold text-blue-600">{formatKRW(row.portfolioValue)}</td>
                   </tr>
                 ))}

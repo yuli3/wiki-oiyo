@@ -59,11 +59,11 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
   };
 
   return (
-    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-lime-50 to-green-50 border border-lime-200 rounded-3xl shadow-xl">
-      <h3 className="text-xl font-bold text-lime-900 mb-2">
+    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-card to-card border border-border rounded-3xl shadow-xl">
+      <h3 className="text-xl font-bold text-foreground mb-2">
         {ko ? '추계 vs 기장 비용 비율 계산기' : 'Estimated vs Bookkeeping Expense Comparison'}
       </h3>
-      <p className="text-sm text-lime-700 mb-6">
+      <p className="text-sm text-muted-foreground mb-6">
         {ko
           ? '사업자가 추계신고와 기장신고 중 어느 쪽이 세금 부담이 적은지 비교합니다.'
           : 'Compare taxable income under estimated (standard) expense ratio vs actual bookkeeping.'}
@@ -71,7 +71,7 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
 
       <div className="space-y-5">
         <div className="space-y-1">
-          <label className="text-sm font-bold text-lime-800">
+          <label className="text-sm font-bold text-foreground">
             {ko ? '총 수입 (원)' : 'Total Revenue (KRW)'}
           </label>
           <input
@@ -79,13 +79,13 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
             value={revenue}
             onChange={(e) => setRevenue(e.target.value)}
             min="0"
-            className="w-full p-3 bg-card border border-lime-200 rounded-xl focus:ring-2 focus:ring-lime-400 outline-none"
+            className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-primary outline-none"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-sm font-bold text-lime-800">
+            <label className="text-sm font-bold text-foreground">
               {ko ? '표준경비율 (%)' : 'Standard Expense Rate (%)'}
             </label>
             <input
@@ -95,14 +95,14 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
               min="0"
               max="100"
               step="0.1"
-              className="w-full p-3 bg-card border border-lime-200 rounded-xl focus:ring-2 focus:ring-lime-400 outline-none"
+              className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-primary outline-none"
             />
-            <p className="text-xs text-lime-600">
+            <p className="text-xs text-muted-foreground">
               {ko ? '예: 음식점 ~85%, 프리랜서 ~60%' : 'e.g. Restaurant ~85%, Freelancer ~60%'}
             </p>
           </div>
           <div className="space-y-1">
-            <label className="text-sm font-bold text-lime-800">
+            <label className="text-sm font-bold text-foreground">
               {ko ? '실제 비용 (원)' : 'Actual Expenses (KRW)'}
             </label>
             <input
@@ -110,7 +110,7 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
               value={actualExpenses}
               onChange={(e) => setActualExpenses(e.target.value)}
               min="0"
-              className="w-full p-3 bg-card border border-lime-200 rounded-xl focus:ring-2 focus:ring-lime-400 outline-none"
+              className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-primary outline-none"
             />
           </div>
         </div>
@@ -124,13 +124,13 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
         <div className="flex gap-3">
           <button
             onClick={calculate}
-            className="flex-1 py-3 bg-lime-600 hover:bg-lime-700 text-white font-bold rounded-xl transition-colors"
+            className="flex-1 py-3 bg-primary hover:bg-primary-strong text-white font-bold rounded-xl transition-colors"
           >
             {ko ? '비교하기' : 'Compare'}
           </button>
           <button
             onClick={reset}
-            className="px-5 py-3 bg-card border border-lime-300 hover:bg-lime-50 text-lime-700 font-bold rounded-xl transition-colors"
+            className="px-5 py-3 bg-card border border-border hover:bg-muted text-primary font-bold rounded-xl transition-colors"
           >
             {ko ? '초기화' : 'Reset'}
           </button>
@@ -166,19 +166,19 @@ const ExpenseRatioCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = '
 
             {/* Two columns */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-card rounded-xl border-2 border-lime-200 p-4 text-center">
-                <p className="text-xs font-bold text-lime-600 uppercase tracking-wide mb-2">
+              <div className="bg-card rounded-xl border-2 border-border p-4 text-center">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">
                   {ko ? '추계 (표준경비율)' : 'Estimated'}
                 </p>
                 <p className="text-xs text-muted-foreground mb-1">{ko ? '과세소득' : 'Taxable Income'}</p>
-                <p className="text-lg font-black text-lime-900">{fmt(result.incomeByRate)}</p>
+                <p className="text-lg font-black text-foreground">{fmt(result.incomeByRate)}</p>
               </div>
-              <div className="bg-card rounded-xl border-2 border-green-200 p-4 text-center">
-                <p className="text-xs font-bold text-green-600 uppercase tracking-wide mb-2">
+              <div className="bg-card rounded-xl border-2 border-border p-4 text-center">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">
                   {ko ? '기장 (실제경비)' : 'Bookkeeping'}
                 </p>
                 <p className="text-xs text-muted-foreground mb-1">{ko ? '과세소득' : 'Taxable Income'}</p>
-                <p className="text-lg font-black text-green-900">{fmt(result.incomeByBook)}</p>
+                <p className="text-lg font-black text-foreground">{fmt(result.incomeByBook)}</p>
               </div>
             </div>
           </div>

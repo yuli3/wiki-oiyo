@@ -118,7 +118,7 @@ function Slider({
         step="1"
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
-        className="h-2 w-full cursor-pointer accent-lime-700"
+        className="h-2 w-full cursor-pointer accent-primary"
       />
       <p className="mt-1 text-xs leading-5 text-muted-foreground">{hint}</p>
     </div>
@@ -152,10 +152,10 @@ export default function CognitiveDissonanceLab() {
       aria-labelledby="cognitive-dissonance-lab-title"
       className="not-prose my-8 overflow-hidden rounded-2xl border border-border bg-card text-foreground"
     >
-      <div className="border-b border-border bg-lime-50 px-5 py-5 sm:px-7">
+      <div className="border-b border-border bg-card px-5 py-5 sm:px-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-lime-800">
+            <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-foreground">
               Psychology concept lab
             </p>
             <h3 id="cognitive-dissonance-lab-title" className="text-xl font-bold tracking-tight sm:text-2xl">
@@ -168,7 +168,7 @@ export default function CognitiveDissonanceLab() {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-700"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <RefreshCcw aria-hidden="true" size={16} />
             초기화
@@ -189,9 +189,9 @@ export default function CognitiveDissonanceLab() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => selectScenario(item)}
-                    className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-700 ${
+                    className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                       selected
-                        ? "border-lime-700 bg-lime-50 text-lime-900"
+                        ? "border-primary bg-card text-foreground"
                         : "border-border bg-white text-slate-600 hover:bg-card"
                     }`}
                   >
@@ -274,9 +274,9 @@ export default function CognitiveDissonanceLab() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setStrategyId(item.id)}
-                    className={`min-h-12 rounded-lg border px-3 py-2 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-700 ${
+                    className={`min-h-12 rounded-lg border px-3 py-2 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                       selected
-                        ? "border-lime-700 bg-lime-50 text-lime-900"
+                        ? "border-primary bg-card text-foreground"
                         : "border-border bg-white text-slate-700 hover:bg-card"
                     }`}
                   >

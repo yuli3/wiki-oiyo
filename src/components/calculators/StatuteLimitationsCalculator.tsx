@@ -165,7 +165,7 @@ const StatuteLimitationsCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   return (
-    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-slate-50 to-green-50 border border-border rounded-3xl shadow-xl">
+    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-slate-50 to-card border border-border rounded-3xl shadow-xl">
       <h3 className="text-xl font-bold text-foreground mb-6">{t.title}</h3>
 
       <div className="space-y-5">
@@ -174,7 +174,7 @@ const StatuteLimitationsCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
           <select
             value={claimType}
             onChange={(e) => setClaimType(e.target.value as ClaimType | '')}
-            className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-green-400 outline-none text-sm"
+            className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"
           >
             <option value="">{t.claimTypePlaceholder}</option>
             {CLAIM_OPTIONS.map((opt) => (
@@ -191,7 +191,7 @@ const StatuteLimitationsCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
             type="date"
             value={baseDate}
             onChange={(e) => setBaseDate(e.target.value)}
-            className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-green-400 outline-none"
+            className="w-full p-3 bg-card border border-border rounded-xl focus:ring-2 focus:ring-primary outline-none"
           />
         </div>
 
@@ -204,7 +204,7 @@ const StatuteLimitationsCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ loca
         <div className="flex gap-3">
           <button
             onClick={calculate}
-            className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors"
+            className="flex-1 py-3 bg-primary hover:bg-primary-strong text-white font-bold rounded-xl transition-colors"
           >
             {t.calculate}
           </button>

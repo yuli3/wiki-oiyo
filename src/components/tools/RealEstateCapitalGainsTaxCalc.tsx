@@ -278,9 +278,9 @@ const RealEstateCapitalGainsTaxCalc: React.FC<{ locale?: Locale }> = ({ locale =
 
       {/* Non-taxable banner */}
       {result.isNonTaxable && (
-        <div className="p-5 rounded-2xl bg-green-50 border border-green-200 mb-6 text-center">
-          <p className="text-2xl font-black text-green-600">✓ {t.nonTaxable}</p>
-          <p className="text-sm text-green-600/80 mt-1">납부 세액 없음</p>
+        <div className="p-5 rounded-2xl bg-card border border-border mb-6 text-center">
+          <p className="text-2xl font-black text-primary">✓ {t.nonTaxable}</p>
+          <p className="text-sm text-muted-foreground/80 mt-1">납부 세액 없음</p>
         </div>
       )}
 
@@ -344,7 +344,7 @@ const RealEstateCapitalGainsTaxCalc: React.FC<{ locale?: Locale }> = ({ locale =
             ].filter(r => !r.skip).map(({ label, value, bold }) => (
               <div key={label} className={`flex justify-between text-sm py-1 border-b border-border/40 last:border-0 ${bold ? 'font-black' : ''}`}>
                 <span className="text-muted-foreground text-xs">{label}</span>
-                <span className={`tabular-nums text-xs font-bold ${value < 0 ? 'text-green-600' : ''}`}>
+                <span className={`tabular-nums text-xs font-bold ${value < 0 ? 'text-primary' : ''}`}>
                   {value < 0 ? '−' : ''}{fmt(Math.abs(value))} {t.won}
                 </span>
               </div>

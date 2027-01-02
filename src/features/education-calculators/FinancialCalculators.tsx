@@ -58,7 +58,7 @@ export const CVPCalculator: React.FC = () => {
         <div className="bg-slate-800/50 p-6 rounded-xl border border-slate-700 flex flex-col justify-center gap-4">
           <div className="flex justify-between items-center">
             <span className="text-slate-400">단위당 공헌이익</span>
-            <span className="text-xl font-mono text-emerald-400">{contributionMargin.toLocaleString()}원</span>
+            <span className="text-xl font-mono text-on-dark-accent">{contributionMargin.toLocaleString()}원</span>
           </div>
           <div className="flex justify-between items-center text-sm">
             <span className="text-slate-400">공헌이익률</span>

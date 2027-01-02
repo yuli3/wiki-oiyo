@@ -103,7 +103,7 @@ export const TypingSpeedTest: React.FC = () => {
                     </div>
                     <div className="p-4 bg-slate-900 rounded-xl border border-white/5 text-center">
                         <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">정확도 (ACC)</div>
-                        <div className="text-3xl font-black text-emerald-400 font-mono">{accuracy}%</div>
+                        <div className="text-3xl font-black text-on-dark-accent font-mono">{accuracy}%</div>
                     </div>
                     <div className="p-4 bg-slate-900 rounded-xl border border-white/5 text-center">
                         <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">경과 시간</div>
@@ -201,7 +201,7 @@ export const PrisonersDilemma: React.FC = () => {
             <div className="flex gap-4 justify-center mb-10">
                 <Button 
                     onClick={() => play("Cooperate")}
-                    className="flex-1 py-10 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl shadow-lg border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 transition-all"
+                    className="flex-1 py-10 bg-primary hover:bg-primary-strong text-white rounded-2xl shadow-lg border-b-4 border-primary active:border-b-0 active:translate-y-1 transition-all"
                 >
                     <div className="flex flex-col gap-1">
                         <span className="text-2xl font-black">협력 (Cooperate)</span>
@@ -223,7 +223,7 @@ export const PrisonersDilemma: React.FC = () => {
                 {history.slice().reverse().map((h, i) => (
                     <div key={i} className="flex items-center justify-between p-3 bg-card rounded-lg text-xs">
                         <div className="flex gap-4 font-bold">
-                            <span className={h.player === "Cooperate" ? "text-emerald-500" : "text-foreground"}>YOU: {h.player}</span>
+                            <span className={h.player === "Cooperate" ? "text-primary" : "text-foreground"}>YOU: {h.player}</span>
                             <span className={h.ai === "Cooperate" ? "text-emerald-500" : "text-rose-500"}>AI: {h.ai}</span>
                         </div>
                         <span className="text-slate-400 italic">{h.result}</span>

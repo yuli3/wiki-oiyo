@@ -218,9 +218,9 @@ const EarlyRepaymentCalculator: React.FC<{ locale?: Locale }> = ({ locale = 'ko'
                 <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.remainingBalance}</p>
                 <p className="text-lg font-black">{curr}{fmtMoney(result.remaining, locale)}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-green-50 border border-green-200 text-center space-y-1">
-                <p className="text-[9px] font-black uppercase tracking-widest text-green-600">{t.interestSaved}</p>
-                <p className="text-lg font-black text-green-700">+{curr}{fmtMoney(result.interestSaved, locale)}</p>
+              <div className="p-4 rounded-2xl bg-card border border-border text-center space-y-1">
+                <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.interestSaved}</p>
+                <p className="text-lg font-black text-foreground">+{curr}{fmtMoney(result.interestSaved, locale)}</p>
               </div>
               <div className="p-4 rounded-2xl bg-muted/20 border border-border text-center space-y-1">
                 <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.newTerm}</p>

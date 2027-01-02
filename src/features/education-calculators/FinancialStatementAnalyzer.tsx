@@ -59,17 +59,17 @@ interface InputRowProps {
 }
 
 const InputRow: React.FC<InputRowProps> = ({ label, value, onChange, unit = '억원', readOnly = false, highlight = false }) => (
-  <div className={`flex items-center gap-2 py-1.5 border-b border-emerald-100 ${highlight ? 'bg-emerald-50 rounded-lg px-2' : ''}`}>
+  <div className={`flex items-center gap-2 py-1.5 border-b border-border ${highlight ? 'bg-card rounded-lg px-2' : ''}`}>
     <span className="flex-1 text-xs text-slate-600 font-normal min-w-0">{label}</span>
     <div className="flex items-center gap-1 shrink-0">
       {readOnly ? (
-        <span className="w-24 text-right text-sm font-bold text-emerald-700 pr-1">{value.toFixed(1)}</span>
+        <span className="w-24 text-right text-sm font-bold text-primary pr-1">{value.toFixed(1)}</span>
       ) : (
         <input
           type="number"
           value={value}
           onChange={e => onChange(Number(e.target.value))}
-          className="w-24 text-right text-sm bg-card border border-emerald-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          className="w-24 text-right text-sm bg-card border border-border rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary"
           aria-label={label}
         />
       )}
@@ -93,7 +93,7 @@ const sourceBadgeClasses: Record<'BS' | 'IS' | 'MKT' | 'DERIVED', string> = {
   BS: 'bg-sky-50 text-sky-700 border-sky-200',
   IS: 'bg-violet-50 text-violet-700 border-violet-200',
   MKT: 'bg-amber-50 text-amber-700 border-amber-200',
-  DERIVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  DERIVED: 'bg-card text-primary border-border',
 };
 
 interface RatioGaugeProps {
@@ -141,8 +141,8 @@ const RatioGauge: React.FC<RatioGaugeProps> = ({ label, value, unit, level, desc
 
 const SectionHeader: React.FC<{ title: string }> = ({ title }) => (
   <div className="flex items-center gap-2 mb-3 mt-5 first:mt-0">
-    <div className="w-1 h-4 bg-emerald-500 rounded-full" />
-    <h4 className="text-xs font-bold text-emerald-800 uppercase tracking-wider">{title}</h4>
+    <div className="w-1 h-4 bg-primary rounded-full" />
+    <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">{title}</h4>
   </div>
 );
 
@@ -179,7 +179,7 @@ const FormulaFlowCard: React.FC<FormulaFlowCardProps> = ({ title, formula, takea
       </div>
       <div className="text-right">
         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{result.label}</p>
-        <p className="text-lg font-bold text-emerald-700">
+        <p className="text-lg font-bold text-foreground">
           {isFinite(result.value) ? result.value.toFixed(1) : '—'}
           <span className="ml-1 text-xs font-normal text-slate-400">{result.unit}</span>
         </p>
@@ -216,10 +216,10 @@ interface TabButtonProps {
 const TabButton: React.FC<TabButtonProps> = ({ active, onClick, children }) => (
   <button
     onClick={onClick}
-    className={`px-3 py-2 text-xs font-bold rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+    className={`px-3 py-2 text-xs font-bold rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
       active
-        ? 'bg-emerald-600 text-white shadow-sm'
-        : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+        ? 'bg-primary text-white shadow-sm'
+        : 'bg-card text-primary hover:bg-muted'
     }`}
     aria-selected={active}
     role="tab"
@@ -336,11 +336,11 @@ export const FinancialStatementAnalyzer: React.FC = () => {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <Card className="bg-card border border-emerald-100 shadow-xl rounded-2xl overflow-hidden mt-8">
+    <Card className="bg-card border border-border shadow-xl rounded-2xl overflow-hidden mt-8">
       {/* Header */}
-      <div className="bg-emerald-700 px-6 py-5">
+      <div className="bg-primary px-6 py-5">
         <h3 className="text-lg font-bold text-white">재무제표 분석기</h3>
-        <p className="text-xs text-emerald-200 mt-1">재무상태표 · 손익계산서 · 현금흐름표 · 비율 벤치마크</p>
+        <p className="text-xs text-primary-foreground/80 mt-1">재무상태표 · 손익계산서 · 현금흐름표 · 비율 벤치마크</p>
       </div>
 
       {/* Tabs */}
@@ -411,7 +411,7 @@ export const FinancialStatementAnalyzer: React.FC = () => {
                 {[
                   { label: '총자산', value: derived.totalAssets, color: 'text-slate-700' },
                   { label: '총부채', value: derived.totalLiabilities, color: 'text-rose-600' },
-                  { label: '자본 합계', value: derived.equity, color: 'text-emerald-700' },
+                  { label: '자본 합계', value: derived.equity, color: 'text-primary' },
                   { label: '매출총이익', value: derived.grossProfit, color: 'text-sky-700' },
                   { label: '시가총액', value: market.marketCap, color: 'text-amber-700' },
                   { label: '순이익률', value: derived.netMargin, color: 'text-violet-700', unit: '%' },
@@ -437,12 +437,12 @@ export const FinancialStatementAnalyzer: React.FC = () => {
                   { label: '영업이익률', value: derived.operatingMargin, unit: '%', formula: '영업이익 / 매출액' },
                   { label: '매출총이익률', value: derived.grossMargin, unit: '%', formula: '매출총이익 / 매출액' },
                 ].map(item => (
-                  <div key={item.label} className="flex items-center justify-between py-1.5 border-b border-emerald-50">
+                  <div key={item.label} className="flex items-center justify-between py-1.5 border-b border-border">
                     <div>
                       <span className="text-xs font-bold text-slate-700">{item.label}</span>
                       <span className="text-[10px] text-slate-400 ml-2">{item.formula}</span>
                     </div>
-                    <span className="text-sm font-bold text-emerald-700 tabular-nums">
+                    <span className="text-sm font-bold text-primary tabular-nums">
                       {isFinite(item.value) ? item.value.toFixed(1) : '—'}{item.unit}
                     </span>
                   </div>
@@ -498,7 +498,7 @@ export const FinancialStatementAnalyzer: React.FC = () => {
               </div>
 
               <SectionHeader title="ROE 분해 보기" />
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+              <div className="rounded-2xl border border-border bg-card/60 p-4">
                 <p className="text-xs font-bold text-emerald-800">듀퐁 분석: 순이익률 × 총자산회전율 × 레버리지 = ROE</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-4">
                   <div className="rounded-xl bg-card p-3">
@@ -513,8 +513,8 @@ export const FinancialStatementAnalyzer: React.FC = () => {
                     <p className="text-[10px] font-bold text-slate-400">레버리지</p>
                     <p className="text-lg font-bold text-amber-700">{derived.equityMultiplier.toFixed(2)}배</p>
                   </div>
-                  <div className="rounded-xl bg-emerald-700 p-3">
-                    <p className="text-[10px] font-bold text-emerald-100">분해된 ROE</p>
+                  <div className="rounded-xl bg-primary p-3">
+                    <p className="text-[10px] font-bold text-primary-foreground">분해된 ROE</p>
                     <p className="text-lg font-bold text-white">{derived.dupontRoe.toFixed(1)}%</p>
                   </div>
                 </div>
@@ -835,14 +835,14 @@ const TrendYearInput: React.FC<TrendYearInputProps> = ({ year, idx, onChange, lo
   ];
 
   return (
-    <div className="bg-card border border-emerald-200 rounded-2xl p-4">
+    <div className="bg-card border border-border rounded-2xl p-4">
       <div className="mb-3">
         <label className="text-xs text-muted-foreground block mb-1">{locale === 'ko' ? '연도' : 'Year'}</label>
         <input
           type="text"
           value={year.label}
           onChange={(e) => onChange(idx, 'label', e.target.value)}
-          className="w-full border border-emerald-200 rounded-xl px-3 py-1.5 text-sm font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          className="w-full border border-border rounded-xl px-3 py-1.5 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           aria-label={locale === 'ko' ? '연도' : 'Year label'}
         />
       </div>
@@ -854,7 +854,7 @@ const TrendYearInput: React.FC<TrendYearInputProps> = ({ year, idx, onChange, lo
               type="number"
               value={year[f.key]}
               onChange={(e) => onChange(idx, f.key, e.target.value)}
-              className="flex-1 border border-emerald-100 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-400"
+              className="flex-1 border border-border rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               aria-label={`${locale === 'ko' ? f.ko : f.en} ${year.label}`}
             />
             <span className="text-xs text-slate-400 w-8">{locale === 'ko' ? '억원' : 'B'}</span>
@@ -883,11 +883,11 @@ export const FinancialRatioTrendAnalyzer: React.FC<{ locale?: 'ko' | 'en' }> = (
   const ratios = React.useMemo(() => calcRatios(years), [years]);
 
   return (
-    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-200 rounded-3xl shadow-xl">
-      <h3 className="text-xl font-bold text-emerald-900 mb-2">
+    <div className="not-prose my-12 p-6 md:p-8 bg-gradient-to-br from-card to-card border border-border rounded-3xl shadow-xl">
+      <h3 className="text-xl font-bold text-foreground mb-2">
         {locale === 'ko' ? '재무비율 추세 분석기' : 'Financial Ratio Trend Analyzer'}
       </h3>
-      <p className="text-sm text-emerald-600 mb-6">
+      <p className="text-sm text-muted-foreground mb-6">
         {locale === 'ko'
           ? '3개년 재무 데이터를 입력하면 8대 재무비율의 추세와 벤치마크 비교를 자동으로 표시합니다.'
           : 'Enter 3 years of financial data to auto-display 8 key ratio trends vs benchmarks.'}
@@ -902,8 +902,8 @@ export const FinancialRatioTrendAnalyzer: React.FC<{ locale?: 'ko' | 'en' }> = (
             aria-pressed={activeView === key}
             className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-colors ${
               activeView === key
-                ? 'bg-emerald-600 text-white border-emerald-600'
-                : 'bg-card text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+                ? 'bg-primary text-white border-primary'
+                : 'bg-card text-primary border-border hover:bg-muted'
             }`}
           >
             {locale === 'ko' ? ko : en}
@@ -929,7 +929,7 @@ export const FinancialRatioTrendAnalyzer: React.FC<{ locale?: 'ko' | 'en' }> = (
               {locale === 'ko' ? '지표' : 'Metric'}
             </span>
             {years.map((y, i) => (
-              <span key={i} className="text-xs font-bold text-emerald-700 text-center">{y.label}</span>
+              <span key={i} className="text-xs font-bold text-primary text-center">{y.label}</span>
             ))}
           </div>
 
@@ -940,7 +940,7 @@ export const FinancialRatioTrendAnalyzer: React.FC<{ locale?: 'ko' | 'en' }> = (
             const trendPositive = ratio.higherIsBetter ? trend >= 0 : trend <= 0;
 
             return (
-              <div key={ratio.name} className="bg-card border border-emerald-100 rounded-2xl p-4">
+              <div key={ratio.name} className="bg-card border border-border rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-sm font-bold text-slate-800">
                     {locale === 'ko' ? ratio.name : ratio.nameEn}

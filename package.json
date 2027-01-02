@@ -5,6 +5,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "audit:theme": "node scripts/audit-brand-theme.mjs",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "verify:current-routes": "node scripts/verify-current-routes.mjs",
     "verify:current-routes:live": "node scripts/verify-current-routes.mjs --live",

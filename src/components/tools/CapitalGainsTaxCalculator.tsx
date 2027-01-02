@@ -176,7 +176,7 @@ const CapitalGainsTaxCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
                             <button
                                 key={val}
                                 onClick={() => setAssetType(val)}
-                                className={`rounded-xl py-2 text-sm font-bold border transition-all ${assetType === val ? 'bg-green-500 text-white border-green-500' : 'bg-background text-foreground border-border hover:border-green-400'}`}
+                                className={`rounded-xl py-2 text-sm font-bold border transition-all ${assetType === val ? 'bg-primary text-white border-primary' : 'bg-background text-foreground border-border hover:border-primary'}`}
                                 aria-pressed={assetType === val}
                                 aria-label={label}
                             >
@@ -195,7 +195,7 @@ const CapitalGainsTaxCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
                             onChange={(e) => setAcquisitionPrice(Math.max(0, Number(e.target.value)))}
                             step={10000000}
                             min={0}
-                            className="rounded-xl border border-border bg-background px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="rounded-xl border border-border bg-background px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                             aria-label={t.acquisitionPrice}
                         />
                     </div>
@@ -207,7 +207,7 @@ const CapitalGainsTaxCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
                             onChange={(e) => setTransferPrice(Math.max(0, Number(e.target.value)))}
                             step={10000000}
                             min={0}
-                            className="rounded-xl border border-border bg-background px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="rounded-xl border border-border bg-background px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                             aria-label={t.transferPrice}
                         />
                     </div>
@@ -223,7 +223,7 @@ const CapitalGainsTaxCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
                             step={1}
                             min={0}
                             max={30}
-                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                             aria-label={t.holdingYears}
                         />
                     </div>
@@ -238,7 +238,7 @@ const CapitalGainsTaxCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
                                     <button
                                         key={n}
                                         onClick={() => setHouseCount(n)}
-                                        className={`rounded-xl py-2 text-sm font-bold border transition-all ${houseCount === n ? 'bg-green-500 text-white border-green-500' : 'bg-background text-foreground border-border hover:border-green-400'}`}
+                                        className={`rounded-xl py-2 text-sm font-bold border transition-all ${houseCount === n ? 'bg-primary text-white border-primary' : 'bg-background text-foreground border-border hover:border-primary'}`}
                                         aria-pressed={houseCount === n}
                                         aria-label={n === 1 ? t.house1 : n === 2 ? t.house2 : t.house3plus}
                                     >
@@ -262,8 +262,8 @@ const CapitalGainsTaxCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale 
                 )}
 
                 {isExempt ? (
-                    <div className="rounded-2xl bg-green-50 border border-green-200 p-6 text-center">
-                        <p className="text-green-800 font-bold text-base">{t[noteKey]}</p>
+                    <div className="rounded-2xl bg-card border border-border p-6 text-center">
+                        <p className="text-foreground font-bold text-base">{t[noteKey]}</p>
                     </div>
                 ) : (
                     <div className="rounded-2xl border border-border bg-muted/30 p-6 flex flex-col gap-3">

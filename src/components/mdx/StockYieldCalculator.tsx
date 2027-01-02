@@ -84,7 +84,7 @@ export default function StockYieldCalculator() {
 
       <button
         onClick={calculate}
-        className="mt-5 w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        className="mt-5 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-strong"
       >
         수익률 계산하기
       </button>

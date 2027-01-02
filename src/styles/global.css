@@ -2,24 +2,7 @@
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
-
-/* 한글 본문 서체. `@fontsource-variable/inter` 에는 한글 글리프가 없어서
-   지금까지 한글은 OS 폴백으로 렌더됐다 — Mac 은 Apple SD Gothic Neo, Windows 는
-   맑은 고딕. 본문의 대부분이 한글인데 아무도 고르지 않은 얼굴이었다.
-
-   KS X 1001 완성형 2,350자로 자른 191KB 서브셋(원본 8.2MB). 콘텐츠가 늘어도
-   재생성이 필요 없다. 재생성은 `bash scripts/build-korean-subset.sh`.
-
-   이 서체에는 한자·가나 글리프가 없다. ja·zh 로케일은 지금과 같이 OS 폴백으로
-   렌더된다 — ko 만 개선된다. */
-@font-face {
-  font-family: 'Gowun Batang';
-  src: url('/fonts/GowunBatang-ks-400.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+@import "./oiyo-theme.css";
 
 
 @theme inline {
@@ -36,13 +19,8 @@
   --default-transition-duration: 100ms;
   --tw-duration: 100ms;
 
-  /* 2026-11-30 가족 글꼴 규칙: 제목은 명조(Gowun Batang), 본문·UI 는 고딕.
-     라틴·숫자는 Inter, 한글은 각 OS 의 기본 고딕(Apple SD Gothic Neo·맑은 고딕·Noto).
-     tools·game·news 와 같은 스택이라 사이트를 오가도 본문이 같은 얼굴이다. */
-  --font-sans: 'Inter Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
-  /* 라틴만 Inter, 한글만 Gowun Batang 으로 섞는 스택은 숫자가 산세리프로 튀어
-     한 문장 안에서 두 서체가 다툰다. 본문은 한 목소리로 간다. */
-  --font-serif: 'Gowun Batang', Georgia, serif;
+  --font-sans: var(--oiyo-font);
+  --font-serif: var(--oiyo-font);
   --radius: 0.625rem;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -58,6 +36,9 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-on-dark-accent: var(--on-dark-accent);
   --color-site: var(--site);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -94,21 +75,29 @@
 }
 
 :root {
-  /* DESIGN.md canonical olive + green system */
-  --background:            oklch(0.951 0.011 123.5);
-  --foreground:            oklch(0.207 0.020 138.8);
-  --card:                  oklch(0.985 0.007 124.4);
-  --card-foreground:       oklch(0.207 0.020 138.8);
-  --popover:               oklch(0.985 0.007 124.4);
-  --popover-foreground:    oklch(0.207 0.020 138.8);
-  --primary:               oklch(0.470 0.095 133.2);
-  --primary-foreground:    oklch(0.986 0.031 120.757);
-  --secondary:             oklch(0.967 0.001 286.375);
-  --secondary-foreground:  oklch(0.210 0.006 285.885);
-  --muted:                 oklch(0.926 0.020 125.8);
-  --muted-foreground:      oklch(0.520 0.028 132.3);
-  --accent:                oklch(0.915 0.038 125.2);
-  --accent-foreground:     oklch(0.228 0.013 107.4);
+  /* 2027-01-02 세운: 모든 사이트가 같은 애플 디자인 + 남보라 강조색.
+     값은 ./oiyo-theme.css(company-brain design/apple-design-tokens.json 생성물)에서만 바꾼다. */
+  --background: var(--oiyo-bg);
+  --foreground: var(--oiyo-ink);
+  --card: var(--oiyo-surface);
+  --card-foreground: var(--oiyo-ink);
+  --popover: var(--oiyo-bg);
+  --popover-foreground: var(--oiyo-ink);
+  --primary: var(--oiyo-accent);
+  --primary-strong: var(--oiyo-accent-strong);
+  --primary-foreground: var(--oiyo-on-accent);
+  --secondary: var(--oiyo-surface-strong);
+  --secondary-foreground: var(--oiyo-ink);
+  --muted: var(--oiyo-surface-strong);
+  --muted-foreground: var(--oiyo-muted);
+  --accent: var(--oiyo-surface-strong);
+  --accent-foreground: var(--oiyo-ink);
+  --surface-subtle: var(--oiyo-surface);
+  --border: var(--oiyo-border);
+  --input: var(--oiyo-border);
+  --ring: var(--oiyo-accent);
+  --site: var(--oiyo-accent);
+  --on-dark-accent: var(--oiyo-accent-on-dark);
   --destructive:           oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0.018 20);
   /* Semantic status tokens (hue-preserving for finance/health categories) */
@@ -118,30 +107,21 @@
   --warning-foreground:    oklch(0.268 0.052 75);
   --info:                  oklch(0.588 0.156 252);
   --info-foreground:       oklch(0.985 0.020 252);
-  --border:                oklch(0.857 0.030 126.0);
-  --input:                 oklch(0.857 0.030 126.0);
-  --ring:                  oklch(0.640 0.055 130.0);
   /* Categorical palette — distinct hues, harmonized lightness/chroma. */
   --chart-1:               oklch(0.640 0.170 145);
   --chart-2:               oklch(0.600 0.150 252);
   --chart-3:               oklch(0.760 0.150 78);
-  --chart-4:               oklch(0.600 0.160 300);
+  --chart-4:               oklch(0.600 0.170 340);
   --chart-5:               oklch(0.635 0.190 32);
-  --sidebar:               oklch(0.988 0.003 106.5);
-  --sidebar-foreground:    oklch(0.153 0.006 107.1);
-  --sidebar-primary:       oklch(0.648 0.200 131.684);
-  --sidebar-primary-foreground: oklch(0.986 0.031 120.757);
-  --sidebar-accent:        oklch(0.966 0.005 106.5);
-  --sidebar-accent-foreground:  oklch(0.228 0.013 107.4);
-  --sidebar-border:        oklch(0.930 0.007 106.5);
-  --sidebar-ring:          oklch(0.737 0.021 106.9);
+  --sidebar:               var(--oiyo-surface);
+  --sidebar-foreground:    var(--oiyo-ink);
+  --sidebar-primary:       var(--oiyo-accent);
+  --sidebar-primary-foreground: var(--oiyo-on-accent);
+  --sidebar-accent:        var(--oiyo-surface-strong);
+  --sidebar-accent-foreground:  var(--oiyo-ink);
+  --sidebar-border:        var(--oiyo-border);
+  --sidebar-ring:          var(--oiyo-accent);
   --radius: 0.625rem;
-}
-/* 패밀리 테마 A안(2026-11-24, 세운 선택): 사이트 색. 책장 갈색(60°), 지면 대비 6.34:1.
-   wiki 은 녹색 하드코딩이 1천 곳 넘게 남아 있어서 primary 를 바꾸면 화면이 두 색으로
-   갈라진다. 그래서 primary 는 공통 이끼색 그대로 두고, 워드마크·헤더 윗줄만 이 색을 쓴다. */
-:root {
-  --site: oklch(0.460 0.080 60);
 }
 
 
@@ -153,9 +133,8 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
-  /* 가족 글꼴 규칙: 페이지·구역 제목(h1·h2)만 명조, 작은 제목(h3 이하)은 본문과 같은 고딕. */
   h1, h2 {
-    @apply font-serif tracking-tight font-semibold;
+    @apply font-sans tracking-tight font-semibold;
   }
   h3, h4, h5, h6 {
     @apply font-sans tracking-tight font-semibold;
@@ -293,20 +272,10 @@ pre { max-width: 100%; overflow-x: auto; }
 @media (max-width: 767px){[data-site-header]{transition:transform .22s ease-out}html[data-hdr-hidden] [data-site-header]{transform:translateY(-100%)}}
 @media (prefers-reduced-motion: reduce){[data-site-header]{transition:none}}
 
-/* 2026-12-01 세운: 배경도 사이트마다. 공통 녹색 지면 대신 사이트 색(한지, 88°) 쪽으로 아주 옅게 물들인 지면. 밝기는 그대로라 글자 대비(15:1)는 같다. 색 감사는 첫 :root만 원본과 비교한다. */
-:root {
-  --background: oklch(0.951 0.017 88);
-  --card: oklch(0.986 0.008 88);
-  --popover: oklch(0.986 0.008 88);
-  --muted: oklch(0.926 0.027 88);
-  --accent: oklch(0.915 0.051 88);
-  --border: oklch(0.857 0.037 88);
-  --input: oklch(0.857 0.037 88);
-}
 
 /* 도시 타임랩스 (src/components/mdx/CityTimelapse.astro). 지도 위 요소는 지도 크기와 무관하게
    화면 픽셀로 읽혀야 해서(좁은 화면에서도 12px 글자) SVG가 아닌 HTML 핀으로 얹는다. */
-.city-tl-year { font-family: var(--font-heading, 'Gowun Batang', serif); font-size: clamp(1.75rem, 6vw, 2.75rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.city-tl-year { font-family: var(--font-heading); font-size: clamp(1.75rem, 6vw, 2.75rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .city-tl-map { position: relative; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--muted); }
 .city-tl-relief { display: block; width: 100%; height: auto; }
 .city-tl-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }

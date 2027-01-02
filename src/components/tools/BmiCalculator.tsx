@@ -63,7 +63,7 @@ const BmiCalculator: React.FC<{ locale?: 'ko' | 'en' }> = ({ locale = 'ko' }) =>
                     <div className="w-px h-24 bg-stone-800 hidden md:block" />
                     <div className="text-center space-y-2">
                         <p className="text-[10px] font-black text-stone-500 uppercase tracking-widest">{t.fat}</p>
-                        <h2 className="text-6xl font-black text-emerald-400">{bodyFat.toFixed(1)}%</h2>
+                        <h2 className="text-6xl font-black text-on-dark-accent">{bodyFat.toFixed(1)}%</h2>
                         <p className="text-xs text-stone-400 font-medium">성인 남녀 평균 공식 기준</p>
                     </div>
                 </div>
